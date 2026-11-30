@@ -181,3 +181,24 @@
   border-color: var(--accent);
   box-shadow: 0 0.5rem 1rem rgba(60, 58, 54, 0.15);
 }
+
+/* ===== 카드: 담긴 일정 이름 배지 ===== */
+.trip-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+}
+.trip-badge {
+  max-width: 100%;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 1rem;
+  background: #f1efeb;
+  color: var(--bs-secondary-color);
+  font-size: 0.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis; /* 긴 이름은 한 줄 안에서 줄인다 */
+  white-space: nowrap;
+}

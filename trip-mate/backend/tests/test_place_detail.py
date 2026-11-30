@@ -18,7 +18,7 @@ MISSING = '0000000'
 # 목록 카드의 키 + 설명
 DETAIL_KEYS = {
     'contentid', 'contenttypeid', 'title', 'addr1', 'firstimage', 'cpyrhtDivCd',
-    'liked', 'like_count', 'overview',
+    'liked', 'like_count', 'trip_names', 'overview',
 }
 
 
@@ -143,10 +143,12 @@ def test_상세에서_누른_찜이_목록에도_보인다(place):
 
 
 def test_다른_장소의_찜에는_영향이_없다(place):
-    like()
+    # 실제 DB 에 직접 눌러 둔 찜이 있을 수 있으니 "해제"가 아니라 "누르기 전과 같다"를 본다
     items = client.get('/api/places', params={'size': 50}).json()['items']
-    other = next(item for item in items if item['contentid'] != PLACE)
-    assert detail(other['contentid']).json()['liked'] is False
+    other = next(item for item in items if item['contentid'] != PLACE)['contentid']
+    before = detail(other).json()
+    like()
+    assert detail(other).json() == before
 
 
 # ---------- 주소가 서로 겹치지 않는다 ----------

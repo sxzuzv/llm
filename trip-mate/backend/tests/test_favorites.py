@@ -132,11 +132,19 @@ def test_해제하면_목록도_원래대로(place):
 
 
 def test_다른_장소에는_영향이_없다(place):
+    # 실제 DB 에 직접 눌러 둔 찜이 있을 수 있으니 "전부 해제"가 아니라 "누르기 전과 같다"를 본다
+    def others():
+        items = client.get('/api/places', params={'size': 50}).json()['items']
+        return {
+            item['contentid']: (item['liked'], item['like_count'])
+            for item in items
+            if item['contentid'] != PLACE
+        }
+
+    before = others()
+    assert before  # 비교할 장소가 있어야 한다
     like()
-    items = client.get('/api/places', params={'size': 50}).json()['items']
-    others = [item for item in items if item['contentid'] != PLACE]
-    assert others  # 비교할 장소가 있어야 한다
-    assert all(item['liked'] is False and item['like_count'] == 0 for item in others)
+    assert others() == before
 
 
 def test_찜한_장소가_검색과_쪽_나누기에서도_보인다(place):

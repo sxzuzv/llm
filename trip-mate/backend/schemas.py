@@ -16,6 +16,7 @@ class PlaceCard(BaseModel):
     cpyrhtDivCd: str
     liked: bool  # 내가 찜했는가 (사용자는 한 명)
     like_count: int  # 찜 횟수. 사용자가 한 명이라 0 또는 1이다
+    trip_names: list[str]  # 이 장소가 담긴 내 일정의 이름들 (이름만). 없으면 빈 목록
 
 
 class PlaceDetail(PlaceCard):

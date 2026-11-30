@@ -3,7 +3,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from deps import get_db
-from models import Favorite, Place
+from models import Favorite, Place, Trip, TripPlace
 from schemas import LikeResult, PlaceCard, PlaceDetail, PlaceList
 
 router = APIRouter(prefix="/api/places", tags=["places"])
@@ -25,6 +25,22 @@ def like(column, keyword: str):
     """%, _ 를 와일드카드가 아니라 그냥 글자로 찾는다."""
     escaped = keyword.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     return column.ilike(f"%{escaped}%", escape="\\")
+
+
+def trip_names_of(db: Session, contentids: list[str]) -> dict[str, list[str]]:
+    """장소마다 담긴 일정의 이름 목록. 일정을 먼저 만든 순서대로 준다."""
+    names: dict[str, list[str]] = {}
+    if not contentids:
+        return names
+    rows = db.execute(
+        select(TripPlace.contentid, Trip.name)
+        .join(Trip, Trip.id == TripPlace.trip_id)
+        .where(TripPlace.contentid.in_(contentids))
+        .order_by(Trip.created_at, Trip.id)
+    ).all()
+    for contentid, name in rows:
+        names.setdefault(contentid, []).append(name)
+    return names
 
 
 @router.get("", response_model=PlaceList)
@@ -65,6 +81,7 @@ def list_places(
         .offset((page - 1) * size)
         .limit(size)
     ).all()
+    trips = trip_names_of(db, [place.contentid for place, _ in rows])
     items = [
         PlaceCard(
             contentid=place.contentid,
@@ -75,6 +92,7 @@ def list_places(
             cpyrhtDivCd=place.cpyrhtDivCd,
             liked=favorite_id is not None,
             like_count=0 if favorite_id is None else 1,  # 사용자가 한 명이라 0 또는 1
+            trip_names=trips.get(place.contentid, []),
         )
         for place, favorite_id in rows
     ]
@@ -98,6 +116,7 @@ def get_place(contentid: str, db: Session = Depends(get_db)):
         cpyrhtDivCd=place.cpyrhtDivCd,
         liked=liked,
         like_count=1 if liked else 0,  # 사용자가 한 명이라 0 또는 1
+        trip_names=trip_names_of(db, [contentid]).get(contentid, []),
         overview=place.overview,
     )
 

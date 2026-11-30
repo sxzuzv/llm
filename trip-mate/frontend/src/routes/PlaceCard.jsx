@@ -34,6 +34,17 @@ export default function PlaceCard({ place, onToggleLike }) {
           </Link>
         </h5>
         <p className="card-text text-muted small mb-2">{place.addr1}</p>
+        {/* 이 장소가 담긴 내 일정의 이름(타이틀만). 없으면 아무것도 그리지 않는다 */}
+        {place.trip_names.length > 0 && (
+          <ul className="trip-badges list-unstyled" aria-label="담긴 일정">
+            {place.trip_names.map((name, i) => (
+              <li key={i} className="trip-badge" title={name}>
+                <i className="bi bi-calendar-check me-1"></i>
+                {name}
+              </li>
+            ))}
+          </ul>
+        )}
         <div className="d-flex align-items-center gap-3 small text-muted">
           <span>
             <i className="bi bi-star me-1"></i>평점 <span className="card-value"></span>

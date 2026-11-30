@@ -11,10 +11,10 @@ client = TestClient(app)
 FRONT = 'http://localhost:5173'
 URL = '/api/places'
 
-# 카드에 필요한 값만 내려준다 (overview · rating 은 없다). 찜은 liked · like_count
+# 카드에 필요한 값만 내려준다 (overview · rating 은 없다). 찜은 liked · like_count, 담긴 일정 이름은 trip_names
 ITEM_KEYS = {
     'contentid', 'contenttypeid', 'title', 'addr1', 'firstimage', 'cpyrhtDivCd',
-    'liked', 'like_count',
+    'liked', 'like_count', 'trip_names',
 }
 
 # places.json 을 센 값. 시드 파일이 바뀌면 같이 고친다
