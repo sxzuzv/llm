@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from deps import get_db
 from models import Favorite, Place
-from schemas import LikeResult, PlaceCard, PlaceList
+from schemas import LikeResult, PlaceCard, PlaceDetail, PlaceList
 
 router = APIRouter(prefix="/api/places", tags=["places"])
 
@@ -79,6 +79,27 @@ def list_places(
         for place, favorite_id in rows
     ]
     return PlaceList(total=total, page=page, size=size, items=items)
+
+
+@router.get("/{contentid}", response_model=PlaceDetail)
+def get_place(contentid: str, db: Session = Depends(get_db)):
+    """상세: 카드 값 + 설명(overview)."""
+    place = db.get(Place, contentid)
+    if place is None:
+        raise HTTPException(404, "장소를 찾을 수 없어요.")
+
+    liked = db.get(Favorite, contentid) is not None
+    return PlaceDetail(
+        contentid=place.contentid,
+        contenttypeid=place.contenttypeid,
+        title=place.title,
+        addr1=place.addr1,
+        firstimage=place.firstimage,
+        cpyrhtDivCd=place.cpyrhtDivCd,
+        liked=liked,
+        like_count=1 if liked else 0,  # 사용자가 한 명이라 0 또는 1
+        overview=place.overview,
+    )
 
 
 @router.post("/{contentid}/like", response_model=LikeResult)

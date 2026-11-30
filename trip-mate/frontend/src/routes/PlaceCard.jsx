@@ -1,8 +1,14 @@
+import { Link, useLocation } from "react-router";
+
 // 평점은 데이터가 없다. 칸만 두고 값은 비워 둔다.
-// 찜(좋아요): 하트만 누르면 바뀐다. 카드를 눌러도 아무 일도 없다.
+// 카드를 누르면 상세 화면으로 간다. 하트만 누르면 이동하지 않고 좋아요만 바뀐다.
 export default function PlaceCard({ place, onToggleLike }) {
+  const location = useLocation();
+  // 상세의 '목록으로' 버튼이 검색어 · 쪽이 남은 이 주소로 돌아오게 알려 준다
+  const from = location.pathname + location.search;
+
   return (
-    <div className="card place-card h-100">
+    <div className="card place-card h-100 position-relative">
       {place.firstimage ? (
         <div className="position-relative">
           <img
@@ -17,7 +23,16 @@ export default function PlaceCard({ place, onToggleLike }) {
         <div className="place-img place-img-empty"></div>
       )}
       <div className="card-body">
-        <h5 className="card-title place-title">{place.title}</h5>
+        <h5 className="card-title place-title">
+          {/* stretched-link: 이 링크가 카드 전체를 누를 수 있게 넓힌다 */}
+          <Link
+            to={`/places/${place.contentid}`}
+            state={{ from }}
+            className="stretched-link text-body text-decoration-none"
+          >
+            {place.title}
+          </Link>
+        </h5>
         <p className="card-text text-muted small mb-2">{place.addr1}</p>
         <div className="d-flex align-items-center gap-3 small text-muted">
           <span>

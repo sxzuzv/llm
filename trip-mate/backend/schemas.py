@@ -16,6 +16,12 @@ class PlaceCard(BaseModel):
     like_count: int  # 찜 횟수. 사용자가 한 명이라 0 또는 1이다
 
 
+class PlaceDetail(PlaceCard):
+    """상세 화면: 카드 값 + 설명."""
+
+    overview: str
+
+
 class LikeResult(BaseModel):
     liked: bool
     like_count: int
