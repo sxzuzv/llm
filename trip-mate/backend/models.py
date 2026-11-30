@@ -1,4 +1,4 @@
-from sqlalchemy import String, Text
+from sqlalchemy import ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from database import Base
@@ -19,3 +19,13 @@ class Place(Base):
     mapy: Mapped[str] = mapped_column(String(30))
     modifiedtime: Mapped[str] = mapped_column(String(20))
     overview: Mapped[str] = mapped_column(Text)
+
+
+class Favorite(Base):
+    """찜(좋아요). 사용자는 한 명뿐이라 장소 하나에 행이 최대 하나다. 행이 있으면 찜한 것이다."""
+
+    __tablename__ = "favorites"
+
+    contentid: Mapped[str] = mapped_column(
+        String(20), ForeignKey("places.contentid", ondelete="CASCADE"), primary_key=True
+    )

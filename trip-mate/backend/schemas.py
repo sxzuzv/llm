@@ -2,7 +2,7 @@ from pydantic import BaseModel, ConfigDict
 
 
 class PlaceCard(BaseModel):
-    """목록 카드에 필요한 컬럼만. overview 는 상세 페이지에서 쓸 때 추가한다."""
+    """목록 카드에 필요한 값만. overview 는 상세 페이지에서 쓸 때 추가한다."""
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -12,6 +12,13 @@ class PlaceCard(BaseModel):
     addr1: str
     firstimage: str
     cpyrhtDivCd: str
+    liked: bool  # 내가 찜했는가 (사용자는 한 명)
+    like_count: int  # 찜 횟수. 사용자가 한 명이라 0 또는 1이다
+
+
+class LikeResult(BaseModel):
+    liked: bool
+    like_count: int
 
 
 class PlaceList(BaseModel):

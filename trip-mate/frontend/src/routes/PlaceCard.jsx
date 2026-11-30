@@ -1,0 +1,43 @@
+// 평점은 데이터가 없다. 칸만 두고 값은 비워 둔다.
+// 찜(좋아요): 하트만 누르면 바뀐다. 카드를 눌러도 아무 일도 없다.
+export default function PlaceCard({ place, onToggleLike }) {
+  return (
+    <div className="card place-card h-100">
+      {place.firstimage ? (
+        <div className="position-relative">
+          <img
+            src={place.firstimage}
+            alt={place.title}
+            className="card-img-top place-img"
+            loading="lazy"
+          />
+          <span className="photo-credit">사진: 한국관광공사</span>
+        </div>
+      ) : (
+        <div className="place-img place-img-empty"></div>
+      )}
+      <div className="card-body">
+        <h5 className="card-title place-title">{place.title}</h5>
+        <p className="card-text text-muted small mb-2">{place.addr1}</p>
+        <div className="d-flex align-items-center gap-3 small text-muted">
+          <span>
+            <i className="bi bi-star me-1"></i>평점 <span className="card-value"></span>
+          </span>
+          <span className="d-flex align-items-center">
+            <button
+              type="button"
+              className="like-btn"
+              aria-pressed={place.liked}
+              aria-label={place.liked ? "좋아요 해제" : "좋아요"}
+              onClick={() => onToggleLike(place)}
+            >
+              {place.liked ? "♥️" : "🤍"}
+            </button>
+            <span className="ms-1">좋아요</span>
+            {/* <span className="ms-1">찜 {place.like_count ? place.like_count : 0}개</span> */}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
