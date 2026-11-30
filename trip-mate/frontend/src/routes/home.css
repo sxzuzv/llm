@@ -1,0 +1,143 @@
+/* ===== 색상 테마: 무채색 · 뮤트톤 =====
+   색은 여기 한 곳에서 정한다. Bootstrap 변수를 덮어써서 전체에 적용한다. */
+:root {
+  --bs-body-bg: #f4f2ef; /* 연한 웜그레이 */
+  --bs-body-color: #3b3b3b; /* 짙은 회색 */
+  --bs-secondary-color: #7a7873; /* 보조 글자 */
+  --bs-border-color: #deddd8;
+  --bs-link-color: #4a4a4a;
+  --bs-link-hover-color: #222;
+  --accent: #5e5c58; /* 강조: 짙은 뮤트 회색 */
+  --accent-dark: #444240;
+}
+
+/* 버튼 · 쪽 번호 · 입력창 포커스도 같은 회색으로 */
+.btn-secondary {
+  --bs-btn-bg: var(--accent);
+  --bs-btn-border-color: var(--accent);
+  --bs-btn-hover-bg: var(--accent-dark);
+  --bs-btn-hover-border-color: var(--accent-dark);
+  --bs-btn-active-bg: var(--accent-dark);
+  --bs-btn-active-border-color: var(--accent-dark);
+  --bs-btn-disabled-bg: var(--accent);
+  --bs-btn-disabled-border-color: var(--accent);
+}
+.pagination {
+  --bs-pagination-color: var(--accent);
+  --bs-pagination-hover-color: var(--accent-dark);
+  --bs-pagination-hover-bg: #e9e7e3;
+  --bs-pagination-focus-color: var(--accent-dark);
+  --bs-pagination-focus-bg: #e9e7e3;
+  --bs-pagination-focus-box-shadow: 0 0 0 0.2rem rgba(94, 92, 88, 0.25);
+  --bs-pagination-active-bg: var(--accent);
+  --bs-pagination-active-border-color: var(--accent);
+}
+.form-control:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 0.2rem rgba(94, 92, 88, 0.2);
+}
+.spinner-border {
+  color: var(--accent);
+}
+
+/* ===== 카드 ===== */
+/* hover 하면 테두리가 진해지고 그림자가 생긴다 */
+.place-card {
+  border: 1px solid var(--bs-border-color);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.place-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0.5rem 1rem rgba(60, 58, 54, 0.15);
+}
+
+/* 사진 높이를 고정해 카드 크기가 들쭉날쭉하지 않게 한다 */
+.place-img {
+  height: 180px;
+  width: 100%;
+  object-fit: cover;
+}
+.place-img-empty {
+  background: #e6e4e0; /* 사진이 없을 때 자리표시 */
+}
+.photo-credit {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.7rem;
+  color: #fff;
+  background: rgba(50, 48, 44, 0.6);
+}
+
+/* 제목은 두 줄까지만 */
+.place-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 하트 버튼: 테두리 없이 이모지만 보인다 */
+.like-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.like-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.card-value,
+.profile-name {
+  display: inline-block;
+  min-width: 1.5rem;
+}
+
+/* 새 결과를 기다리는 동안 이전 카드를 흐리게 */
+.results-loading {
+  opacity: 0.5;
+  transition: opacity 0.15s;
+}
+
+/* ===== 검색바 위를 지나가는 캐릭터 ===== */
+.walker-track {
+  position: relative;
+  height: 2rem;
+  overflow: hidden; /* 가로 스크롤이 생기지 않게 */
+  pointer-events: none; /* 입력을 가로막지 않게 */
+}
+.walker {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  font-size: 1.5rem;
+  animation: walk 8s linear infinite, bounce 0.5s ease-in-out infinite alternate;
+}
+@keyframes walk {
+  from {
+    left: -2rem;
+  }
+  to {
+    left: 100%;
+  }
+}
+@keyframes bounce {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-4px);
+  }
+}
+/* OS에서 "동작 줄이기"를 켠 사람에게는 멈춘다 */
+@media (prefers-reduced-motion: reduce) {
+  .walker {
+    animation: none;
+    left: 0;
+  }
+}

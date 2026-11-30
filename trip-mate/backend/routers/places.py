@@ -3,8 +3,8 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from deps import get_db
-from models import Place
-from schemas import PlaceList
+from models import Favorite, Place
+from schemas import LikeResult, PlaceCard, PlaceList
 
 router = APIRouter(prefix="/api/places", tags=["places"])
 
@@ -38,25 +38,61 @@ def list_places(
     if contenttypeid is not None and contenttypeid not in CATEGORIES:
         raise HTTPException(422, "contenttypeid는 12, 14, 15, 25, 28, 32, 38, 39 중 하나여야 해요.")
 
-    stmt = select(Place)
+    conditions = []
     if contenttypeid is not None:
-        stmt = stmt.where(Place.contenttypeid == contenttypeid)
+        conditions.append(Place.contenttypeid == contenttypeid)
 
-    keyword = (q or "").strip()
-    if keyword:
-        # 키워드가 카테고리 이름과 같으면 그 카테고리 장소도 찾는다 (예: "음식점")
-        codes = [code for code, name in CATEGORIES.items() if name == keyword]
-        stmt = stmt.where(
+    # 띄어쓰기로 나눈 단어가 모두 맞아야 한다 (AND).
+    # 단어 하나는 제목 · 주소에 들어 있거나, 카테고리 이름과 같으면 된다 (예: "음식점").
+    for word in (q or "").split():
+        codes = [code for code, name in CATEGORIES.items() if name == word]
+        conditions.append(
             or_(
-                like(Place.title, keyword),
-                like(Place.addr1, keyword),
+                like(Place.title, word),
+                like(Place.addr1, word),
                 Place.contenttypeid.in_(codes),
             )
         )
 
-    total = db.scalar(select(func.count()).select_from(stmt.subquery()))
+    total = db.scalar(select(func.count()).select_from(Place).where(*conditions))
     # 정렬을 고정해야 쪽을 넘길 때 같은 장소가 겹치거나 빠지지 않는다
-    items = db.scalars(
-        stmt.order_by(Place.title, Place.contentid).offset((page - 1) * size).limit(size)
+    # favorites 에 행이 있으면 찜한 장소다 (없으면 Favorite.contentid 가 비어 있다)
+    rows = db.execute(
+        select(Place, Favorite.contentid)
+        .outerjoin(Favorite, Favorite.contentid == Place.contentid)
+        .where(*conditions)
+        .order_by(Place.title, Place.contentid)
+        .offset((page - 1) * size)
+        .limit(size)
     ).all()
+    items = [
+        PlaceCard(
+            contentid=place.contentid,
+            contenttypeid=place.contenttypeid,
+            title=place.title,
+            addr1=place.addr1,
+            firstimage=place.firstimage,
+            cpyrhtDivCd=place.cpyrhtDivCd,
+            liked=favorite_id is not None,
+            like_count=0 if favorite_id is None else 1,  # 사용자가 한 명이라 0 또는 1
+        )
+        for place, favorite_id in rows
+    ]
     return PlaceList(total=total, page=page, size=size, items=items)
+
+
+@router.post("/{contentid}/like", response_model=LikeResult)
+def toggle_like(contentid: str, db: Session = Depends(get_db)):
+    """찜(좋아요) 토글. 안 눌렀으면 누르고, 이미 눌렀으면 해제한다."""
+    if db.get(Place, contentid) is None:
+        raise HTTPException(404, "장소를 찾을 수 없어요.")
+
+    favorite = db.get(Favorite, contentid)
+    if favorite is None:
+        db.add(Favorite(contentid=contentid))
+        liked = True
+    else:
+        db.delete(favorite)
+        liked = False
+    db.commit()
+    return LikeResult(liked=liked, like_count=1 if liked else 0)
