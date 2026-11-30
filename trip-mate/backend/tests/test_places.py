@@ -11,8 +11,11 @@ client = TestClient(app)
 FRONT = 'http://localhost:5173'
 URL = '/api/places'
 
-# 카드에 필요한 컬럼만 내려준다 (overview · rating · likes 는 없다)
-ITEM_KEYS = {'contentid', 'contenttypeid', 'title', 'addr1', 'firstimage', 'cpyrhtDivCd'}
+# 카드에 필요한 값만 내려준다 (overview · rating 은 없다). 찜은 liked · like_count
+ITEM_KEYS = {
+    'contentid', 'contenttypeid', 'title', 'addr1', 'firstimage', 'cpyrhtDivCd',
+    'liked', 'like_count',
+}
 
 # places.json 을 센 값. 시드 파일이 바뀌면 같이 고친다
 TOTAL = 638
@@ -175,6 +178,51 @@ def test_공백만_있는_키워드는_전체_보기와_같다():
 
 def test_키워드_앞뒤_공백은_무시한다():
     assert get(q='  오글오글  ').json()['total'] == get(q='오글오글').json()['total']
+
+
+# ---------- 띄어쓰기 = 단어마다 모두 포함 (AND) ----------
+
+
+def test_띄어쓴_단어는_모두_포함한_장소만_나온다():
+    # 제목에 '오글오글', 제목 · 주소에 '캠핑장'이 있는 곳
+    res = get(q='오글오글 캠핑장')
+    assert '2744431' in ids(res)
+
+
+def test_한_단어라도_맞지_않으면_결과가_없다():
+    res = get(q=f'오글오글 {NO_RESULT}')
+    assert res.status_code == 200
+    assert res.json()['total'] == 0
+
+
+def test_단어가_늘수록_결과는_줄거나_같다():
+    one = get(q='경주').json()['total']
+    both = get(q='경주 음식점').json()['total']
+    assert 0 < both <= one
+    assert both <= get(q='음식점').json()['total']
+
+
+def test_카테고리_이름_단어는_그_카테고리로_찾는다():
+    # '음식점'은 카테고리 이름이므로 코드 39 장소가 대상이다
+    res = get(q='경주 음식점', size=50)
+    items = res.json()['items']
+    assert len(items) >= 1
+    for item in items:
+        assert '경주' in item['title'] or '경주' in item['addr1']
+
+
+def test_단어_순서는_상관없다():
+    assert get(q='경주 음식점').json()['total'] == get(q='음식점 경주').json()['total']
+
+
+def test_단어_사이_공백이_여러_개여도_같다():
+    assert get(q='경주    음식점').json()['total'] == get(q='경주 음식점').json()['total']
+
+
+def test_띄어쓴_단어에서도_퍼센트는_글자로_찾는다():
+    res = get(q='경주 %')
+    assert res.status_code == 200
+    assert res.json()['total'] < get(q='경주').json()['total']
 
 
 # ---------- 응답 모양 · CORS ----------
