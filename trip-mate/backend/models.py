@@ -1,5 +1,7 @@
-from sqlalchemy import ForeignKey, String, Text
-from sqlalchemy.orm import Mapped, mapped_column
+from datetime import date, datetime
+
+from sqlalchemy import ForeignKey, String, Text, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
 
@@ -29,3 +31,36 @@ class Favorite(Base):
     contentid: Mapped[str] = mapped_column(
         String(20), ForeignKey("places.contentid", ondelete="CASCADE"), primary_key=True
     )
+
+
+class Trip(Base):
+    """내 일정. 사용자는 한 명이라 사용자 구분이 없다."""
+
+    __tablename__ = "trips"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(100))
+    start_at: Mapped[datetime]  # 시작 일시 (분 단위까지)
+    end_at: Mapped[datetime]
+    created_at: Mapped[datetime] = mapped_column(default=datetime.now)
+
+    places: Mapped[list["TripPlace"]] = relationship(
+        back_populates="trip", cascade="all, delete-orphan", order_by="TripPlace.id"
+    )
+
+
+class TripPlace(Base):
+    """일정에 담긴 장소. visit_date 가 비어 있으면 '날짜 미정'이다."""
+
+    __tablename__ = "trip_places"
+    __table_args__ = (UniqueConstraint("trip_id", "contentid"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    trip_id: Mapped[int] = mapped_column(ForeignKey("trips.id", ondelete="CASCADE"))
+    contentid: Mapped[str] = mapped_column(
+        String(20), ForeignKey("places.contentid", ondelete="CASCADE")
+    )
+    visit_date: Mapped[date | None]
+
+    trip: Mapped[Trip] = relationship(back_populates="places")
+    place: Mapped[Place] = relationship()

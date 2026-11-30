@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { api } from "../api.js";
+import AddToTrip from "./AddToTrip.jsx";
 import NavBar from "./NavBar.jsx";
 import "./home.css";
 
@@ -142,12 +143,7 @@ export default function PlaceDetail() {
 
               {place.overview && <p className="detail-overview">{place.overview}</p>}
 
-              {/* 모양만 있고 눌러도 동작하지 않는다 (일정 기능은 추후 추가) */}
-              <div className="text-center mt-4">
-                <button type="button" className="btn schedule-btn">
-                  <i className="bi bi-calendar-plus me-2"></i>내 일정에 추가
-                </button>
-              </div>
+              <AddToTrip contentid={place.contentid} />
             </div>
           </article>
         )}

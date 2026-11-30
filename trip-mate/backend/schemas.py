@@ -1,3 +1,5 @@
+from datetime import date, datetime
+
 from pydantic import BaseModel, ConfigDict
 
 
@@ -32,3 +34,49 @@ class PlaceList(BaseModel):
     page: int
     size: int
     items: list[PlaceCard]
+
+
+# ---------- 내 일정 ----------
+
+
+class TripIn(BaseModel):
+    name: str
+    start_at: datetime
+    end_at: datetime
+
+
+class TripPlaceIn(BaseModel):
+    contentid: str
+    visit_date: date | None = None  # 비어 있으면 날짜 미정
+
+
+class TripUpdate(TripIn):
+    # 수정 후에도 일정에 남길 장소. 여기 없는 장소는 일정에서 삭제된다
+    places: list[TripPlaceIn]
+
+
+class AddPlace(BaseModel):
+    contentid: str
+
+
+class TripOut(BaseModel):
+    id: int
+    name: str
+    start_at: datetime
+    end_at: datetime
+    created_at: datetime
+    place_count: int
+
+
+class TripPlaceOut(BaseModel):
+    contentid: str
+    title: str
+    addr1: str
+    firstimage: str
+    cpyrhtDivCd: str
+    overview: str
+    visit_date: date | None
+
+
+class TripDetail(TripOut):
+    places: list[TripPlaceOut]
