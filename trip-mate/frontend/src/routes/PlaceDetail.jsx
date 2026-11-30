@@ -128,7 +128,8 @@ export default function PlaceDetail() {
                   >
                     {place.liked ? "♥️" : "🤍"}
                   </button>
-                  <span className="ms-1">좋아요 {place.like_count}개</span>
+                  <span className="ms-1">좋아요</span>
+                  {/* <span className="ms-1">좋아요 {place.like_count}개</span> */}
                 </span>
               </div>
 
