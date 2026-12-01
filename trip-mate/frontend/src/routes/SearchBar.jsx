@@ -30,7 +30,7 @@ export default function SearchBar({ value, onSearch }) {
   return (
     <div className="search-area mb-4">
       <div className="walker-track" aria-hidden="true">
-        <span className="walker">🎒</span>
+        <span className="walker">✈️👋🏻</span>
       </div>
       <form className="input-group" onSubmit={submit} role="search">
         <input
