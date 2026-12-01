@@ -4,6 +4,7 @@ import PlaceDetail from "./routes/PlaceDetail.jsx";
 import TripForm from "./routes/TripForm.jsx";
 import TripList from "./routes/TripList.jsx";
 import TripView from "./routes/TripView.jsx";
+import Chat from "./routes/Chat.jsx";
 
 export default function App() {
   return (
@@ -14,6 +15,7 @@ export default function App() {
       <Route path="/trips/new" element={<TripForm />} />
       <Route path="/trips/:id" element={<TripView />} />
       <Route path="/trips/:id/edit" element={<TripForm />} />
+      <Route path="/chat" element={<Chat />} />
     </Routes>
   );
 }
