@@ -1,6 +1,7 @@
 from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict
+from typing import Literal
 
 
 class PlaceCard(BaseModel):
@@ -90,3 +91,12 @@ class AskIn(BaseModel):
 
 class AskOut(BaseModel):
     answer: str
+
+
+class ChatMessage(BaseModel):
+    role: Literal['user', 'assistant']
+    content: str
+
+
+class ChatIn(BaseModel):
+    messages: list[ChatMessage]
