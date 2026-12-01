@@ -19,10 +19,6 @@ function Chat() {
 
         // (2) 요청 보내기
         const text = await chatStream([question]);
-
-        // (3) 응답 표시
-        const answer = {role: 'assistant', content: text}
-        setMessages([...messages, answer]); // 응답 쌓기
     }
 
     return (

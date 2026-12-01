@@ -27,6 +27,31 @@ export async function chatStream(messages) {
     body: JSON.stringify({ messages: messages })
   });
 
-  const text = await res.text();
-  return text;
+  // 받은 조각 읽기
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+
+  while (true) {
+    const { done, value } = await reader.read(); // 읽었을 때 'done' 이라면 마지막 도달이라는 의미
+
+    if (done) break;
+
+    buffer += decoder.decode(value, { stream: true });
+    
+    const parts = buffer.split('\n\n'); // 잘라서 배열로 만든다.
+    buffer = parts.pop(); // 마지막 조각을 꺼내서 원본 buffer 에 넣는다.
+
+    // 필요한 응답 내용(글)만 꺼내기
+    for (const part of parts) {
+      if (part.startsWith("data: ")) {
+        // event 로 시작하는 값은 포함해선 안 된다.
+        const data = JSON.parse(part.slice(6)); // data: {...} 에서 'data: ' 구간을 자른다. > {"text": "..."}
+        
+        if (data.text) {
+          console.log(data.text);
+        }
+      }
+    }
+  }
 }
