@@ -81,3 +81,12 @@ class TripPlaceOut(BaseModel):
 
 class TripDetail(TripOut):
     places: list[TripPlaceOut]
+
+
+class AskIn(BaseModel):
+    contentid: str
+    question: str
+
+
+class AskOut(BaseModel):
+    answer: str
