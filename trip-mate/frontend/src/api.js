@@ -18,3 +18,15 @@ export async function api(path, options = {}) {
   }
   return data;
 }
+
+
+export async function chatStream(messages) {
+  const res = await fetch(BASE_URL + '/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messages: messages })
+  });
+
+  const text = await res.text();
+  return text;
+}
