@@ -47,7 +47,7 @@ export default function AddToTrip({ contentid }) {
   }
 
   return (
-    <div className="text-center mt-4">
+    <div className="text-center">
       {/* hover 하면 테두리가 진해지고 그림자가 생기며 커서가 손가락 모양이 된다 */}
       <button
         type="button"

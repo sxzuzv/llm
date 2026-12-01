@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { api } from "../api.js";
 import AddToTrip from "./AddToTrip.jsx";
 import NavBar from "./NavBar.jsx";
+import AskPlace from "./AskPlace.jsx";
 import "./home.css";
 
 export default function PlaceDetail() {
@@ -134,6 +135,10 @@ export default function PlaceDetail() {
                 </span>
               </div>
 
+              <div className="mb-3">
+                <AddToTrip contentid={place.contentid} />
+              </div>
+
               {likeError && (
                 <div className="alert alert-secondary" role="alert">
                   <i className="bi bi-exclamation-circle me-2"></i>
@@ -143,7 +148,7 @@ export default function PlaceDetail() {
 
               {place.overview && <p className="detail-overview">{place.overview}</p>}
 
-              <AddToTrip contentid={place.contentid} />
+              <AskPlace contentid={place.contentid} />
             </div>
           </article>
         )}
