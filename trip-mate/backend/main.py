@@ -3,7 +3,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from routers import places, trips, ask
+from routers import places, trips, ask, chat
 
 app = FastAPI(title="trip-mate")
 
@@ -25,6 +25,7 @@ def health():
 app.include_router(places.router)
 app.include_router(trips.router)
 app.include_router(ask.router)
+app.include_router(chat.router)
 
 # 요청 값이 틀리면 detail 을 한국어 문자열로 준다 (api.js 가 문자열로 읽는다)
 FIELD_MESSAGES = {
