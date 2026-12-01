@@ -20,7 +20,7 @@ export async function api(path, options = {}) {
 }
 
 
-export async function chatStream(messages) {
+export async function chatStream(messages, onText) {
   const res = await fetch(BASE_URL + '/api/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -49,7 +49,7 @@ export async function chatStream(messages) {
         const data = JSON.parse(part.slice(6)); // data: {...} 에서 'data: ' 구간을 자른다. > {"text": "..."}
         
         if (data.text) {
-          console.log(data.text);
+          onText(data.text);
         }
       }
     }

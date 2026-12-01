@@ -14,11 +14,19 @@ function Chat() {
 
         // (1) 사용자 입력 표시
         const question = { role: 'user', content: input };
-        setMessages([...messages, question]); // 질문 쌓기
-        setInput('');   // 입력값 초기화
+        const answer = { role: 'assistant', content: '' };
+        const history = [...messages, question];
+        setMessages([...history, answer]);
+        setInput('');
 
-        // (2) 요청 보내기
-        const text = await chatStream([question]);
+        // (2) 요청 보내고, 조각이 올 때마다 마지막 칸에 이어 붙이기
+        await chatStream(history, (text) => {
+            setMessages((prev) => {
+                const last = prev[prev.length - 1];
+                const updated = { ...last, content: last.content + text };
+                return [...prev.slice(0, -1), updated];
+            });
+        });
     }
 
     return (
