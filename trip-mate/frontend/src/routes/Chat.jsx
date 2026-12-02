@@ -30,17 +30,19 @@ function Chat() {
     }
 
     return (
-        <div>
+        <>
             <NavBar />
-            <h1>여행 도우미</h1>
-            <form action="" onSubmit={ send }>
-                <input type="text" value={ input } onChange={(e) => { setInput(e.target.value) }}/>
-                <button>질문하기</button>
-            </form>
-            { messages.map((message, index) => {
-                return <p key={index}>{message.role} : {message.content}</p>
-            })}
-        </div>
+            <div>
+                <h1>여행 도우미</h1>
+                <form action="" onSubmit={ send }>
+                    <input type="text" value={ input } onChange={(e) => { setInput(e.target.value) }}/>
+                    <button>질문하기</button>
+                </form>
+                { messages.map((message, index) => {
+                    return <p key={index}>{message.role} : {message.content}</p>
+                })}
+            </div>
+        </>
     );
 }
 
