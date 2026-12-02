@@ -39,6 +39,9 @@ export default function NavBar() {
                 <Link to="/trips" className="dropdown-item" onClick={() => setOpen(false)}>
                   내 일정
                 </Link>
+                <Link to="/plan" className="dropdown-item" onClick={() => setOpen(false)}>
+                  🆕 AI 일정
+                </Link>
                 <Link to="/chat" className="dropdown-item" onClick={() => setOpen(false)}>
                   🆕 챗봇
                 </Link>
