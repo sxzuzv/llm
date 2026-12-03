@@ -1,7 +1,9 @@
 import json
 
 from fastapi import APIRouter
+from fastapi.responses import StreamingResponse
 from sqlalchemy import or_, select
+from routers.chat import sse
 
 from deps import ClientDep, SessionDep
 from models import Place
@@ -72,29 +74,30 @@ def run_tools(db, response):
 
 @router.post("", response_model=PlanOut)
 def plan(body: PlanIn, db: SessionDep, client: ClientDep):
-    messages = [{'role': 'user', 'content': body.request}]
-    total_won = 0
+    def events():
+        messages = [{'role': 'user', 'content': body.request}]
+        total_won = 0
 
-    for turn in range(10):
-        response = client.messages.parse(
-            model='claude-haiku-5-5',
-            max_tokens=4000,
-            system=SYSTEM,
-            tools=TOOLS,
-            messages=messages,
-            output_format=PlanOut
-        )
+        for turn in range(10):
+            response = client.messages.parse(
+                model='claude-haiku-5-5',
+                max_tokens=4000,
+                system=SYSTEM,
+                tools=TOOLS,
+                messages=messages,
+                output_format=PlanOut
+            )
 
-        usage = response.usage
-        total_won += won(usage)
-        print('plan', turn, '입력', usage.input_tokens, '출력', usage.output_tokens)
+            usage = response.usage
+            total_won += won(usage)
+            print('plan', turn, '입력', usage.input_tokens, '출력', usage.output_tokens)
 
-        if response.stop_reason != 'tool_use':
-            break
+            if response.stop_reason != 'tool_use':
+                break
 
-        messages.append({'role': 'assistant', 'content': response.content})
-        messages.append({'role': 'user', 'content': run_tools(db, response)})
+            messages.append({'role': 'assistant', 'content': response.content})
+            messages.append({'role': 'user', 'content': run_tools(db, response)})
 
-    print('응답 비용 합계 : ', total_won)
+        yield sse({'plan': response.parsed_output.model_dump()})
 
-    return response.parsed_output
+    return StreamingResponse(events(), media_type='text/event-stream')
