@@ -13,7 +13,7 @@ router = APIRouter(prefix="/api/plan", tags=["plan"])
 SYSTEM = '경주 여행 일정을 세운다. 장소는 search_places로 찾은 곳만 사용하고, 찾은 contentid는 그대로 사용한다.'
 TOOLS = [{
     'name': 'search_places',
-    'description': '경주 장소 데이터에서 키워드가 이름이나 소개글에 들어간 곳을 최대 5개 찾는다. 장소마다 contentid, 이름, 주소를 돌려준다.',
+    'description': '경주 장소 데이터에서 키워드가 이름이나 소개글에 들어간 곳을 최대 5개 찾는다. 장소마다 contentid, 이름, 주소, 소개를 돌려준다.',
     'input_schema': {
         'type': 'object',
         'properties': {
@@ -22,6 +22,12 @@ TOOLS = [{
         'required': ['keyword']
     }
 }]
+
+
+# haiku 5.5 단가 (입력 0.10, 출려기 0.50 / 100만토큰)
+def won(usage):
+  dollars = usage.input_tokens * 0.10 + usage.output_tokens * 0.50
+  return dollars / 1000000 * 1400
 
 
 # 데이터베이스에서 keyword 기반 검색
@@ -37,7 +43,8 @@ def search_places(db, keyword):
         result = {
             'contentid': place.contentid,
             'title': place.title,
-            'addr1': place.addr1
+            'addr1': place.addr1,
+            'overview': place.overview
         }
         results.append(result)
 
@@ -66,8 +73,9 @@ def run_tools(db, response):
 @router.post("", response_model=PlanOut)
 def plan(body: PlanIn, db: SessionDep, client: ClientDep):
     messages = [{'role': 'user', 'content': body.request}]
+    total_won = 0
 
-    for _ in range(10):
+    for turn in range(10):
         response = client.messages.parse(
             model='claude-haiku-5-5',
             max_tokens=4000,
@@ -77,10 +85,16 @@ def plan(body: PlanIn, db: SessionDep, client: ClientDep):
             output_format=PlanOut
         )
 
+        usage = response.usage
+        total_won += won(usage)
+        print('plan', turn, '입력', usage.input_tokens, '출력', usage.output_tokens)
+
         if response.stop_reason != 'tool_use':
             break
 
         messages.append({'role': 'assistant', 'content': response.content})
         messages.append({'role': 'user', 'content': run_tools(db, response)})
+
+    print('응답 비용 합계 : ', total_won)
 
     return response.parsed_output
