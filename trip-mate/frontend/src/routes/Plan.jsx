@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { planStream } from '../api.js';
 import NavBar from "./NavBar";
+import SavePlan from "./SavePlan";
 
 
 function Plan() {
@@ -63,6 +64,9 @@ function Plan() {
                         ))}
                     </div>
                 )}
+
+                {/* 추천 일정을 내 일정에 저장 */}
+                { plan && <SavePlan key={ plan.title } plan={ plan } /> }
             </div>
         </>
     );
