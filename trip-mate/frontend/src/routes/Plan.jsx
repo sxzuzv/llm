@@ -1,22 +1,25 @@
 import { useState } from 'react';
-import { api } from '../api.js';
+import { planStream } from '../api.js';
 import NavBar from "./NavBar";
 
 
 function Plan() {
     const [request, setRequest] = useState('');
     const [plan, setPlan] = useState(null);
+    const [keywords, setKeywords] = useState([]);
     const [loading, setLoading] = useState(false);
 
     async function send(e) {
         e.preventDefault();
-        setLoading(true);
 
-        const data = await api('/api/plan', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({request: request})
-        });
+        setLoading(true);
+        setPlan(null);
+
+        const data = await planStream(
+            request, (keyword) => {
+                return setKeywords((prev) => { return [...prev, keyword] });
+            }
+        );
 
         setPlan(data);
         setLoading(false);
@@ -35,6 +38,16 @@ function Plan() {
                     />
                     <button disabled={ loading }>{ loading ? '고민하는 중 . . .' : '제출' }</button>
                 </form>
+
+                {/* 키워드 출력 */}
+                { loading && (
+                        <div>
+                            { keywords.map((keyword, index) => {
+                                return <p key={ index }>{ keyword} 찾는 중 . .</p>
+                            })}
+                        </div>
+                    )
+                }
 
                 {/* 화면에 추천 일정 출력 */}
                 { plan && (
