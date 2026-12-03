@@ -72,7 +72,7 @@ def run_tools(db, response):
     return results
 
 
-@router.post("", response_model=PlanOut)
+@router.post("")
 def plan(body: PlanIn, db: SessionDep, client: ClientDep):
     def events():
         messages = [{'role': 'user', 'content': body.request}]
@@ -95,9 +95,15 @@ def plan(body: PlanIn, db: SessionDep, client: ClientDep):
             if response.stop_reason != 'tool_use':
                 break
 
+            # 1. 찾는 키워드를 화면에 하나씩 보내기
+            for block in response.content:
+                if block.type == 'tool_use':
+                    yield sse({'keyword': block.input['keyword']})
+
             messages.append({'role': 'assistant', 'content': response.content})
             messages.append({'role': 'user', 'content': run_tools(db, response)})
 
+        # 2. 검색 이후 전체 일정 한 번에 보내기
         yield sse({'plan': response.parsed_output.model_dump()})
 
     return StreamingResponse(events(), media_type='text/event-stream')
