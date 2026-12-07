@@ -2,6 +2,7 @@ from datetime import date, datetime
 
 from sqlalchemy import ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from pgvector.sqlalchemy import VECTOR
 
 from database import Base
 
@@ -21,6 +22,7 @@ class Place(Base):
     mapy: Mapped[str] = mapped_column(String(30))
     modifiedtime: Mapped[str] = mapped_column(String(20))
     overview: Mapped[str] = mapped_column(Text)
+    embedding: Mapped[list[float] | None] = mapped_column(VECTOR(1024))
 
 
 class Favorite(Base):
