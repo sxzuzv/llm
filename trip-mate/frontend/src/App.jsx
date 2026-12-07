@@ -6,6 +6,7 @@ import TripList from "./routes/TripList.jsx";
 import TripView from "./routes/TripView.jsx";
 import Chat from "./routes/Chat.jsx";
 import Plan from "./routes/Plan.jsx";
+import Search from "./routes/Search.jsx";
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
       <Route path="/trips/:id/edit" element={<TripForm />} />
       <Route path="/chat" element={<Chat />} />
       <Route path="/plan" element={<Plan />} />
+      <Route path="/search" element={<Search />} />
     </Routes>
   );
 }
