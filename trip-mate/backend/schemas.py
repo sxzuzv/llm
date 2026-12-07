@@ -121,3 +121,25 @@ class PlanDay(BaseModel):
 class PlanOut(BaseModel):
     title: str
     days: list[PlanDay]
+
+
+class PlaceListOut(BaseModel):
+    """목록용 — 긴 overview는 뺀다."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    contentid: str
+    contenttypeid: str
+    title: str
+    addr1: str
+    firstimage: str
+    cpyrhtDivCd: str
+    mapx: str
+    mapy: str
+    modifiedtime: str
+
+
+class PlaceOut(PlaceListOut):
+    """상세용 — 목록 칸에 overview를 더한다."""
+
+    overview: str

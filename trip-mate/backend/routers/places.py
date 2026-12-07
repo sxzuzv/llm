@@ -2,9 +2,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from deps import get_db
+from deps import get_db, VoyageDep
 from models import Favorite, Place, Trip, TripPlace
-from schemas import LikeResult, PlaceCard, PlaceDetail, PlaceList
+from schemas import LikeResult, PlaceCard, PlaceDetail, PlaceList, PlaceListOut
 
 router = APIRouter(prefix="/api/places", tags=["places"])
 
@@ -97,6 +97,24 @@ def list_places(
         for place, favorite_id in rows
     ]
     return PlaceList(total=total, page=page, size=size, items=items)
+
+
+@router.get('/similar', response_model=list[PlaceListOut])
+def similar_places(
+    q: str, 
+    voyage: VoyageDep,
+    db: Session = Depends(get_db),
+):
+    # q : 한적하게 산책하기 좋은 곳, 오래된 건축물이 있는 장소
+    # 한적하게 => [0.12367, 0.6527348, 0.142678124 ...]
+    result = voyage.embed([q], model='voyage-4-lite', input_type='query')
+    query_vector = result.embeddings[0]
+    query_vector
+
+    stmt = select(Place).order_by(Place.embedding.cosine_distance(query_vector)).limit(5)
+    print(stmt)
+
+    return db.scalars(stmt).all()
 
 
 @router.get("/{contentid}", response_model=PlaceDetail)
