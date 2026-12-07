@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from deps import get_db, VoyageDep
 from models import Favorite, Place, Trip, TripPlace
-from schemas import LikeResult, PlaceCard, PlaceDetail, PlaceList, PlaceListOut
+from schemas import LikeResult, PlaceCard, PlaceDetail, PlaceList
 
 router = APIRouter(prefix="/api/places", tags=["places"])
 
@@ -41,6 +41,25 @@ def trip_names_of(db: Session, contentids: list[str]) -> dict[str, list[str]]:
     for contentid, name in rows:
         names.setdefault(contentid, []).append(name)
     return names
+
+
+def to_cards(db: Session, rows) -> list[PlaceCard]:
+    """(장소, 찜 contentid) 쌍을 카드로 바꾼다. 찜 contentid 가 비어 있으면 찜 안 한 장소다."""
+    trips = trip_names_of(db, [place.contentid for place, _ in rows])
+    return [
+        PlaceCard(
+            contentid=place.contentid,
+            contenttypeid=place.contenttypeid,
+            title=place.title,
+            addr1=place.addr1,
+            firstimage=place.firstimage,
+            cpyrhtDivCd=place.cpyrhtDivCd,
+            liked=favorite_id is not None,
+            like_count=0 if favorite_id is None else 1,  # 사용자가 한 명이라 0 또는 1
+            trip_names=trips.get(place.contentid, []),
+        )
+        for place, favorite_id in rows
+    ]
 
 
 @router.get("", response_model=PlaceList)
@@ -81,40 +100,30 @@ def list_places(
         .offset((page - 1) * size)
         .limit(size)
     ).all()
-    trips = trip_names_of(db, [place.contentid for place, _ in rows])
-    items = [
-        PlaceCard(
-            contentid=place.contentid,
-            contenttypeid=place.contenttypeid,
-            title=place.title,
-            addr1=place.addr1,
-            firstimage=place.firstimage,
-            cpyrhtDivCd=place.cpyrhtDivCd,
-            liked=favorite_id is not None,
-            like_count=0 if favorite_id is None else 1,  # 사용자가 한 명이라 0 또는 1
-            trip_names=trips.get(place.contentid, []),
-        )
-        for place, favorite_id in rows
-    ]
+    items = to_cards(db, rows)
     return PlaceList(total=total, page=page, size=size, items=items)
 
 
-@router.get('/similar', response_model=list[PlaceListOut])
+@router.get('/similar', response_model=list[PlaceCard])
 def similar_places(
-    q: str, 
+    q: str,
     voyage: VoyageDep,
     db: Session = Depends(get_db),
 ):
+    """검색어와 뜻이 비슷한 장소 5곳. 목록과 같은 카드 모양으로 준다."""
     # q : 한적하게 산책하기 좋은 곳, 오래된 건축물이 있는 장소
     # 한적하게 => [0.12367, 0.6527348, 0.142678124 ...]
     result = voyage.embed([q], model='voyage-4-lite', input_type='query')
     query_vector = result.embeddings[0]
-    query_vector
 
-    stmt = select(Place).order_by(Place.embedding.cosine_distance(query_vector)).limit(5)
-    print(stmt)
-
-    return db.scalars(stmt).all()
+    rows = db.execute(
+        select(Place, Favorite.contentid)
+        .outerjoin(Favorite, Favorite.contentid == Place.contentid)
+        .where(Place.embedding.is_not(None))
+        .order_by(Place.embedding.cosine_distance(query_vector))
+        .limit(5)
+    ).all()
+    return to_cards(db, rows)
 
 
 @router.get("/{contentid}", response_model=PlaceDetail)
