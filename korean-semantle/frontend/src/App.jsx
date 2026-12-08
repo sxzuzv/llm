@@ -1,15 +1,26 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "./api";
 
+const MAX_HINTS = 5; // 서버(game.MAX_HINTS)와 같은 값
+
 export default function App() {
   const [guesses, setGuesses] = useState([]); // 서버가 돌려준 Guess들, 넣은 순서
   const [word, setWord] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [latest, setLatest] = useState(null); // 방금 넣은 단어(한 번 강조)
+  const [hints, setHints] = useState([]); // 받은 힌트 문장들(쌓인다)
+  const [hintLoading, setHintLoading] = useState(false);
+  const [hintError, setHintError] = useState("");
+  const [revealedAnswer, setRevealedAnswer] = useState(null); // 포기해서 알게 된 정답
+  const [confirmingGiveUp, setConfirmingGiveUp] = useState(false); // "정말 포기할까요?" 표시 중
+  const [givingUp, setGivingUp] = useState(false);
   const started = useRef(false);
 
-  const finished = guesses.some((g) => g.correct);
+  const solved = guesses.some((g) => g.correct);
+  const gaveUp = revealedAnswer !== null;
+  const finished = solved || gaveUp; // 끝난 뒤에는 입력 · 힌트 · 포기가 막힌다
+  const hintsLeft = MAX_HINTS - hints.length;
 
   async function startNewGame() {
     setError("");
@@ -18,8 +29,42 @@ export default function App() {
       setGuesses([]);
       setLatest(null);
       setWord("");
+      setHints([]);
+      setHintError("");
+      setRevealedAnswer(null);
+      setConfirmingGiveUp(false);
     } catch (e) {
       setError(e.message);
+    }
+  }
+
+  // 화면에서 "정말 포기할까요?"를 확인한 뒤에만 부른다.
+  async function giveUp() {
+    if (givingUp || finished) return;
+    setError("");
+    setGivingUp(true);
+    try {
+      const { answer } = await api("/api/give-up", { method: "POST" });
+      setRevealedAnswer(answer);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setConfirmingGiveUp(false);
+      setGivingUp(false);
+    }
+  }
+
+  async function getHint() {
+    if (hintLoading || finished || hintsLeft <= 0) return;
+    setHintError("");
+    setHintLoading(true);
+    try {
+      const { hint } = await api("/api/hint", { method: "POST" });
+      setHints((prev) => [...prev, hint]);
+    } catch (e) {
+      setHintError(e.message);
+    } finally {
+      setHintLoading(false);
     }
   }
 
@@ -88,9 +133,14 @@ export default function App() {
         {error}
       </div>
 
-      {finished && (
+      {solved && (
         <div className="alert alert-success">
           🎉 정답을 맞혔어요! 게임이 끝났어요. <b>새 게임</b>을 눌러 다시 해 보세요.
+        </div>
+      )}
+      {gaveUp && (
+        <div className="alert alert-secondary">
+          포기했어요. 정답은 <b>{revealedAnswer}</b>였어요. <b>새 게임</b>을 눌러 다시 해 보세요.
         </div>
       )}
 
@@ -127,6 +177,55 @@ export default function App() {
           {hasOutsider && <div className="text-muted small">* 목록에 없는 단어</div>}
         </>
       )}
+
+      <div className="mt-4">
+        <div className="d-flex align-items-center gap-2">
+          <button
+            type="button"
+            className="btn btn-outline-primary btn-sm"
+            onClick={getHint}
+            disabled={finished || hintLoading || hintsLeft <= 0}
+          >
+            {hintLoading ? "불러오는 중..." : `힌트 (${hints.length}/${MAX_HINTS})`}
+          </button>
+          {!confirmingGiveUp ? (
+            <button
+              type="button"
+              className="btn btn-outline-danger btn-sm"
+              onClick={() => setConfirmingGiveUp(true)}
+              disabled={finished || hintLoading || loading}
+            >
+              포기
+            </button>
+          ) : (
+            <span className="d-flex align-items-center gap-2">
+              <span className="small">정말 포기할까요?</span>
+              <button
+                type="button"
+                className="btn btn-danger btn-sm"
+                onClick={giveUp}
+                disabled={givingUp}
+              >
+                {givingUp ? "확인 중..." : "포기하기"}
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline-secondary btn-sm"
+                onClick={() => setConfirmingGiveUp(false)}
+                disabled={givingUp}
+              >
+                취소
+              </button>
+            </span>
+          )}
+        </div>
+        {hintError && <div className="text-danger small mt-2">{hintError}</div>}
+        {hints.map((h, i) => (
+          <div key={i} className="alert alert-info py-2 mt-2 mb-0">
+            💡 {h}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
