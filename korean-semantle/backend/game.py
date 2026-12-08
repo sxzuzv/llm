@@ -36,8 +36,11 @@ class Game:
     answer: str
     sims: np.ndarray  # 목록 단어 전부의 "정답과의 코사인 유사도"
     guesses: list[dict] = field(default_factory=list)
-    finished: bool = False
+    hints_used: int = 0  # 성공한 힌트 횟수(Claude가 실패한 요청은 세지 않는다)
+    finished: bool = False  # 정답을 맞혔거나 포기했다
 
+
+MAX_HINTS = 5  # 한 게임에서 볼 수 있는 힌트 횟수
 
 _game: Game | None = None
 

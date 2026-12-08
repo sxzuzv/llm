@@ -15,3 +15,11 @@ class Guess(BaseModel):
 
 class NewGameResponse(BaseModel):
     total: int
+
+
+class HintResponse(BaseModel):
+    hint: str
+
+
+class GiveUpResponse(BaseModel):
+    answer: str

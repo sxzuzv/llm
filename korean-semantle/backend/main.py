@@ -5,7 +5,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 import game
 from routers import game as game_router
+from routers import give_up as give_up_router
 from routers import guess as guess_router
+from routers import hint as hint_router
 
 
 @asynccontextmanager
@@ -25,3 +27,5 @@ app.add_middleware(
 
 app.include_router(game_router.router)
 app.include_router(guess_router.router)
+app.include_router(hint_router.router)
+app.include_router(give_up_router.router)

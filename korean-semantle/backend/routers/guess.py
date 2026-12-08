@@ -12,7 +12,7 @@ def make_guess(body: GuessRequest):
     if not word:
         raise HTTPException(400, "단어를 입력해 주세요.")
     if game.current_game().finished:
-        raise HTTPException(409, "이미 정답을 맞힌 게임이에요. 새 게임을 시작해 주세요.")
+        raise HTTPException(409, "이미 끝난 게임이에요. 새 게임을 시작해 주세요.")
     if game.already_guessed(word):
         raise HTTPException(409, "이미 넣은 단어예요.")
 
