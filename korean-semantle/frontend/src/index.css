@@ -1,0 +1,13 @@
+/* 방금 넣은 줄을 한 번 노랗게 비췄다가 원래대로 */
+@keyframes flash {
+  from {
+    background-color: #fff3a3;
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+.latest-row > td {
+  animation: flash 1.5s ease-out;
+}
