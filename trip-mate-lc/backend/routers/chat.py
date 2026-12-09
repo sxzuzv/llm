@@ -1,10 +1,11 @@
+import json
+
 from fastapi import APIRouter
 from fastapi.responses import StreamingResponse
 from langchain_anthropic import ChatAnthropic
 
-from schemas import ChatIn
 from config import settings
-import json
+from schemas import ChatIn
 
 router = APIRouter(prefix='/api/chat', tags=['chat'])
 model = ChatAnthropic(model='claude-haiku-5-5', api_key=settings.ANTHROPIC_API_KEY)
