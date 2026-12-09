@@ -1,0 +1,15 @@
+{
+  "model": "sonnet",
+  "permissions": {
+    "ask": [
+      "Edit(/backend/tests/**)"
+    ],
+    "deny": [
+      "Read(/backend/.env)",
+      "Edit(/backend/.env)",
+      "Edit(/backend/tests/test_contract_*.py)",
+      "Bash(git commit *)",
+      "Bash(git push *)"
+    ]
+  }
+}

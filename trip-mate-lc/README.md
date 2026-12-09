@@ -1,0 +1,123 @@
+# trip-mate-lc
+
+경주 여행 도우미 웹앱의 LangChain 시작 저장소입니다. 장소 · 찜 · 내 일정 · 의미 검색은 들어 있고, AI 기능은 LangChain으로 새로 만듭니다. `backend/`는 FastAPI 서버, `frontend/`는 React 화면입니다. 폴더 나눔은 insta와 같습니다.
+
+## 기능
+
+| 기능 | 화면 | 엔드포인트 |
+| --- | --- | --- |
+| 장소 목록 · 검색 | `/` · `/places` | 키워드 검색 `GET /api/places?q=` · 문장 검색 `GET /api/places/similar?q=` |
+| 장소 상세 | `/places/:contentid` | `GET /api/places/{contentid}` |
+| 찜 | `/favorites` | `GET /api/favorites` · `PUT` · `DELETE /api/favorites/{contentid}` |
+| 내 일정 | `/trips` · `/trips/:id` | `/api/trips` · `/api/trips/{trip_id}/places` |
+| 채팅 | `/chat` | `POST /api/chat` — 서버 코드 없음 |
+
+- 채팅은 화면만 있습니다. 서버는 LangChain으로 새로 만듭니다
+- `documents` 테이블에 장소 638곳의 글(소개 · 이용 정보)과 벡터가 들어갑니다
+
+## 폴더 구조
+
+```
+trip-mate-lc/
+├── CLAUDE.md            # Claude Code에게 주는 약속
+├── .claude/settings.json  # Claude Code 권한 · Stop 훅
+├── spec/               # 기능마다 스펙(주소 · 응답 · 화면 경로)
+├── data/
+│   ├── places.json            # 경주 장소 638곳(TourAPI)
+│   ├── place_vectors.json     # 장소 벡터
+│   ├── clean/intro.json       # 장소 글(소개 · 이용 정보)
+│   └── document_vectors.json  # 장소 글 벡터
+├── backend/
+│   ├── main.py          # 앱 · 라우터 붙이는 곳
+│   ├── config.py        # .env 읽기
+│   ├── database.py      # engine · SessionLocal · Base
+│   ├── models.py        # 테이블(places · trips · trip_places · favorites · documents)
+│   ├── schemas.py       # 요청 · 응답 모양
+│   ├── deps.py          # get_db · Voyage 클라이언트
+│   ├── routers/         # places · trips · favorites
+│   ├── tests/           # pytest(test_contract_*는 계약 테스트)
+│   ├── alembic/         # 테이블 리비전
+│   └── scripts/         # 데이터 넣기 · 모으기
+│       ├── seed.py            # places.json · 장소 벡터 → DB
+│       ├── load_documents.py  # 장소 글 · 글 벡터 → documents
+│       └── collect_intro.py   # TourAPI 음식점 이용 정보를 받아 본 스크립트(결과는 data/clean/intro.json에 있어 돌리지 않는다)
+└── frontend/src/
+    ├── main.jsx         # 시작 · Provider
+    ├── App.jsx          # 메뉴 · 경로
+    ├── api.js           # 서버 요청 · 스트리밍 받기
+    ├── routes/          # 화면(장소 목록 · 상세 · 일정 · 찜 · 채팅)
+    ├── components/      # 메뉴 · 장소 카드 · 사진 · 찜 버튼 · 일정에 담기
+    └── hooks/           # useFavorites(찜 Context)
+```
+
+## 패키지
+
+| 어디 | 패키지 | 쓰는 곳 |
+| --- | --- | --- |
+| backend | `fastapi[standard]` | 서버 · `fastapi dev` |
+| backend | `sqlalchemy` · `psycopg[binary]` · `alembic` | DB 연결 · 테이블 리비전 |
+| backend | `pydantic-settings` | `.env` 읽기 |
+| backend | `voyageai` · `pgvector` | 임베딩 · 벡터 컬럼 |
+| backend (dev) | `pytest` | 테스트 |
+| frontend | `react-router` | 화면 경로 |
+| frontend | `bootstrap` · `bootstrap-icons` | 화면 꾸미기 · 아이콘 |
+
+이 저장소를 받았다면 아래 실행의 `uv sync` · `npm install`이 모두 설치합니다. 새 프로젝트에서 처음부터 넣을 때는 이렇게 설치합니다.
+
+```bash
+cd backend
+uv add "fastapi[standard]" sqlalchemy "psycopg[binary]" alembic pydantic-settings voyageai pgvector
+uv add --dev pytest
+```
+
+```bash
+cd frontend
+npm install react-router bootstrap bootstrap-icons
+```
+
+## 실행
+
+```bash
+docker compose up -d
+```
+
+```bash
+cd backend
+cp .env.example .env     # DB_URL · ANTHROPIC_API_KEY · VOYAGE_API_KEY를 내 값으로
+uv sync
+uv run alembic upgrade head
+uv run python scripts/seed.py
+uv run python scripts/load_documents.py
+uv run fastapi dev
+```
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+## 테스트
+
+```bash
+cd backend
+uv run pytest -q
+```
+
+- 테스트는 시드한 DB(638곳)에 기댑니다
+- `test_contract_*.py`는 계약 테스트입니다. 고치지 않습니다
+- 채팅은 테스트가 없습니다. 브라우저에서 확인합니다
+
+## Claude Code 설정
+
+`.claude/settings.json`
+
+- `deny` — `.env` 읽기 · 고치기, 계약 테스트 고치기, `git commit` · `git push`
+- `ask` — `backend/tests/` 고치기
+- Stop 훅 — Claude가 답을 끝낼 때 `pytest`를 돌립니다. 실패하면 Claude가 이어서 고칩니다
+
+## 데이터
+
+- `data/places.json` · `data/clean/intro.json`은 한국관광공사 TourAPI의 경주 장소 스냅숏입니다
+- 벡터 파일은 Voyage `voyage-4-lite`(1024차원)로 만들었습니다
+- 사진(`firstimage`)을 보일 때는 출처 "한국관광공사"를 함께 보입니다
