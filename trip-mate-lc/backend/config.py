@@ -10,7 +10,5 @@ class Settings(BaseSettings):
     VOYAGE_API_KEY: str
     DATA_GO_KR_KEY: str = ''
 
-    model_config = SettingsConfigDict(env_file=".env")
-
 
 settings = Settings()
