@@ -1,23 +1,23 @@
 import json
 
-import voyageai
+import psycopg
 from fastapi import APIRouter
 from fastapi.responses import StreamingResponse
-from langchain_anthropic import ChatAnthropic
-from langchain.tools import tool
 from langchain.agents import create_agent
-from langgraph.checkpoint.memory import InMemorySaver
+from langchain.tools import tool
+from langchain_anthropic import ChatAnthropic
+# from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.checkpoint.postgres import PostgresSaver
 from sqlalchemy import select
 
 from config import settings
 from database import SessionLocal
 from deps import vo
-from models import Place, Document
+from models import Document, Place
 from schemas import ChatIn
 
 router = APIRouter(prefix='/api/chat', tags=['chat'])
 model = ChatAnthropic(model='claude-haiku-5-5', api_key=settings.ANTHROPIC_API_KEY)
-
 
 def sse(data, event=None):
     text = json.dumps(data, ensure_ascii=False)
@@ -112,6 +112,10 @@ def search_documents(query: str):
     return results
 
 
+conn = psycopg.connect(settings.DB_URL.replace('+psycopg', ''), autocommit=True)
+checkpointer = PostgresSaver(conn)
+checkpointer.setup()
+
 agent = create_agent(
     model,
     tools=[search_places, search_documents],
@@ -120,5 +124,6 @@ agent = create_agent(
     휴무일, 영업시간, 메뉴, 주차와 같은 이용 정보는 search_documents로 찾아.
     다섯 문장 이내로 대답해. 모르는 건 모른다고 해.
     ''',
-    checkpointer=InMemorySaver()
+    # checkpointer=InMemorySaver()
+    checkpointer=checkpointer
 )
