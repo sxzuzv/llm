@@ -84,9 +84,11 @@ class TripDetailOut(TripOut):
     places: list[TripPlaceOut]
 
 
-class ChatMessage(BaseModel):
-    role: Literal['user', 'assistant']
-    content: str
+# class ChatMessage(BaseModel):
+#     role: Literal['user', 'assistant']
+#     content: str
 
 class ChatIn(BaseModel):
-    messages: list[ChatMessage]
+    # messages: list[ChatMessage]
+    message: str
+    thread_id: str

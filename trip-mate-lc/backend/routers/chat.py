@@ -6,6 +6,7 @@ from fastapi.responses import StreamingResponse
 from langchain_anthropic import ChatAnthropic
 from langchain.tools import tool
 from langchain.agents import create_agent
+from langgraph.checkpoint.memory import InMemorySaver
 from sqlalchemy import select
 
 from config import settings
@@ -31,7 +32,9 @@ def sse(data, event=None):
 
 @router.post('')
 def chat(body: ChatIn):
-    messages = body.model_dump()['messages']
+    # messages = body.model_dump()['messages']
+    question = {'role': 'user', 'content': body.message}
+    thread_config = {'configurable': {'thread_id': body.thread_id}}
 
     # model.stream ver.
     # def events():
@@ -42,7 +45,7 @@ def chat(body: ChatIn):
 
     def events():
         sources = []
-        for token, metadata in agent.stream({'messages': messages}, stream_mode='messages'):
+        for token, metadata in agent.stream({'messages': [question]}, thread_config, stream_mode='messages'):
             if metadata['langgraph_node'] == 'model':
                 if token.text:
                     yield sse({'text': token.text})
@@ -87,7 +90,7 @@ def search_places(query: str):
 @tool
 def search_documents(query: str):
     """
-    경주주 장소 638곳의 글에서 질문과 뜻이 가까운 글을 5개 찾는다. 글에는 소개, 휴무일, 영업시간, 주차 등의 이용 정보가 있다.
+    경주 장소 638곳의 글에서 질문과 뜻이 가까운 글을 5개 찾는다. 글에는 소개, 휴무일, 영업시간, 주차 등의 이용 정보가 있다.
     """
     print('글 검색:', query)
     result = vo.embed([query], model='voyage-4-lite', input_type='query')
@@ -116,5 +119,6 @@ agent = create_agent(
     너는 경주 여행 도우미야. 장소는 search_places로 찾은 곳을 기반으로 하고, 
     휴무일, 영업시간, 메뉴, 주차와 같은 이용 정보는 search_documents로 찾아.
     다섯 문장 이내로 대답해. 모르는 건 모른다고 해.
-    '''
+    ''',
+    checkpointer=InMemorySaver()
 )
