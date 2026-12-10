@@ -1,0 +1,89 @@
+.chat-row {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1.25rem;
+}
+.chat-row.user {
+  align-items: flex-end;
+}
+.chat-row.assistant {
+  align-items: flex-start;
+}
+
+.chat-bubble {
+  position: relative;
+  max-width: 80%;
+  padding: 0.6rem 0.9rem;
+  border-radius: 1.1rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.chat-row.user .chat-bubble {
+  background: var(--bs-primary);
+  color: #fff;
+  border-bottom-right-radius: 0.25rem;
+}
+.chat-row.assistant .chat-bubble {
+  background: var(--bs-light);
+  border-bottom-left-radius: 0.25rem;
+}
+
+/* 말풍선 꼬리 */
+.chat-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 0.75rem;
+  height: 0.75rem;
+}
+.chat-row.user .chat-bubble::after {
+  right: -0.4rem;
+  background: var(--bs-primary);
+  clip-path: polygon(0 0, 0 100%, 100% 100%);
+}
+.chat-row.assistant .chat-bubble::after {
+  left: -0.4rem;
+  background: var(--bs-light);
+  clip-path: polygon(100% 0, 0 100%, 100% 100%);
+}
+
+/* 인용 */
+.chat-quote {
+  max-width: 80%;
+  margin-top: 0.35rem;
+  margin-left: 0.5rem;
+  padding-left: 0.6rem;
+  border-left: 3px solid var(--bs-border-color);
+  font-size: 0.8rem;
+  color: var(--bs-secondary-color);
+}
+.chat-quote summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  gap: 0.4rem;
+  align-items: baseline;
+}
+.chat-quote summary::-webkit-details-marker {
+  display: none;
+}
+.chat-quote .quote-first {
+  font-style: italic;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat-quote .quote-more {
+  flex-shrink: 0;
+}
+.chat-quote .quote-arrow {
+  flex-shrink: 0;
+  transition: transform 0.15s;
+}
+.chat-quote[open] .quote-arrow {
+  transform: rotate(180deg);
+}
+.chat-quote ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1rem;
+}

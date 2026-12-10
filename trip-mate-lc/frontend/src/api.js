@@ -17,7 +17,7 @@ export async function api(path, options = {}) {
   return res.status === 204 ? null : res.json();
 }
 
-export async function chatStream(messages, onText) {
+export async function chatStream(messages, onText, onSources) {
   const res = await fetch(BASE_URL + '/api/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -45,6 +45,9 @@ export async function chatStream(messages, onText) {
         const data = JSON.parse(part.slice(6))
         if (data.text) {
           onText(data.text)
+        }
+        if (data.sources) {
+          onSources(data.sources)
         }
       }
     }

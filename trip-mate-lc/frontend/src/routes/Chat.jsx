@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { chatStream } from '../api.js'
+import '../chat.css'
 
 function Chat() {
   const [messages, setMessages] = useState([])
@@ -10,16 +11,26 @@ function Chat() {
     const question = { role: 'user', content: input }
     const answer = { role: 'assistant', content: '' }
     const history = [...messages, question]
+    const sendMessages = history.map((m) => ({ role: m.role, content: m.content }))
     setMessages([...history, answer])
     setInput('')
 
-    await chatStream(history, (text) => {
-      setMessages((prev) => {
-        const last = prev[prev.length - 1]
-        const updated = { ...last, content: last.content + text }
-        return [...prev.slice(0, -1), updated]
-      })
-    })
+    await chatStream(
+      sendMessages,
+      (text) => {
+        setMessages((prev) => {
+          const last = prev[prev.length - 1]
+          const updated = { ...last, content: last.content + text }
+          return [...prev.slice(0, -1), updated]
+        })
+      },
+      (sources) => {
+        setMessages((prev) => {
+          const last = prev[prev.length - 1]
+          return [...prev.slice(0, -1), { ...last, sources }]
+        })
+      }
+    )
   }
 
   return (
@@ -32,12 +43,27 @@ function Chat() {
         <button className="btn btn-primary">보내기</button>
       </form>
       {messages.map((message, index) => {
+        const sources = message.sources || []
         return (
-          <div key={index} className={message.role === 'user' ? 'text-end' : ''}>
-            <p className={message.role === 'user' ? 'd-inline-block p-2 rounded bg-primary text-white' : 'd-inline-block p-2 rounded bg-light'}>{message.content}</p>
+          <div key={index} className={'chat-row ' + message.role}>
+            <div className="chat-bubble">{message.content}</div>
+            {sources.length > 0 && (
+              <details className="chat-quote">
+                <summary>
+                  <span className="quote-first">“{sources[0]}”</span>
+                  {sources.length > 1 && <span className="quote-more">외 {sources.length - 1}건</span>}
+                  <i className="bi bi-chevron-down quote-arrow"></i>
+                </summary>
+                <ul>
+                  {sources.map((source) => (
+                    <li key={source}>{source}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </div>
         )
-      }) }
+      })}
     </div>
   )
 }
