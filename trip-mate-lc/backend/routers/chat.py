@@ -13,8 +13,9 @@ from sqlalchemy import select
 from config import settings
 from database import SessionLocal
 from deps import vo
-from models import Document, Place
-from schemas import ChatIn
+from models import Document, Place, TripPlace
+from routers import trips
+from schemas import ChatIn, TripIn, TripPlaceIn
 
 router = APIRouter(prefix='/api/chat', tags=['chat'])
 model = ChatAnthropic(model='claude-haiku-5-5', api_key=settings.ANTHROPIC_API_KEY)
@@ -112,16 +113,39 @@ def search_documents(query: str):
     return results
 
 
+@tool
+def save_plan(title: str, date: str, contentids: list[str]):
+    """
+    하루 일정을 '내 일정'에 저장한다.
+
+    Args:
+        title: 일정명
+        date: 일자(시작일=종료일), YYYY-MM-DD 형식
+        contentids: search_places로 찾은 장소의 contentid를 방문 순서로 저장한 리스트
+    """
+    with SessionLocal() as db:
+        # 일정 생성
+        trip = trips.create_trip(TripIn(title=title, start_date=date, end_date=date), db)
+        trip_id = trip.id
+
+        # 일정에 추천 장소 추가
+        for contentid in contentids:
+            trips.add_place(trip_id, TripPlaceIn(contentid=contentid, day=1), db)
+
+        return '일정 저장 완료!'
+
+
 conn = psycopg.connect(settings.DB_URL.replace('+psycopg', ''), autocommit=True)
 checkpointer = PostgresSaver(conn)
 checkpointer.setup()
 
 agent = create_agent(
     model,
-    tools=[search_places, search_documents],
+    tools=[search_places, search_documents, save_plan],
     system_prompt='''
     너는 경주 여행 도우미야. 장소는 search_places로 찾은 곳을 기반으로 하고, 
     휴무일, 영업시간, 메뉴, 주차와 같은 이용 정보는 search_documents로 찾아.
+    일정 계획을 요청하면 save_plan으로 저장해.
     다섯 문장 이내로 대답해. 모르는 건 모른다고 해.
     ''',
     # checkpointer=InMemorySaver()
