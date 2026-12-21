@@ -1,3 +1,4 @@
+import trafilatura
 from langchain.agents import create_agent
 from langchain.tools import tool
 from langchain_anthropic import ChatAnthropic
@@ -63,6 +64,22 @@ def search_articles(keyword: str):
         return items
 
 
+@tool
+def read_article(link: str):
+    """
+    link의 원문을 읽어서 본문에 해당하는 글을 반환한다.
+    """
+    html = trafilatura.fetch_url(link)
+    if html is None:
+        return '원문을 받을 수 없습니다.'
+
+    text = trafilatura.extract(html)
+    if text is None:
+        return '본문이 없습니다.'
+    
+    return text
+
+
 SYSTEM_PROMPT = '''
 너는 연예계 소식 비서야. 짧게 한국어로 답해줘.
 
@@ -72,6 +89,6 @@ SYSTEM_PROMPT = '''
 
 agent = create_agent(
     model,
-    tools=[recent_articles, search_articles],
+    tools=[recent_articles, search_articles, read_article],
     system_prompt=SYSTEM_PROMPT
 )
