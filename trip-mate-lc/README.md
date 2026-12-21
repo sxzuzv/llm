@@ -1,6 +1,6 @@
 # trip-mate-lc
 
-여행 도우미 웹앱의 LangChain 시작 저장소입니다. 장소 · 찜 · 내 일정 · 의미 검색은 들어 있고, AI 기능은 LangChain으로 새로 만듭니다. `backend/`는 FastAPI 서버, `frontend/`는 React 화면입니다. 폴더 나눔은 insta와 같습니다.
+여행 도우미 웹앱의 LangChain 저장소입니다. 장소 · 찜 · 내 일정 · 의미 검색은 들어 있고, AI 기능은 LangChain으로 새로 만듭니다. `backend/`는 FastAPI 서버, `frontend/`는 React 화면입니다.
 
 ## 기능
 
@@ -12,8 +12,8 @@
 | 내 일정 | `/trips` · `/trips/:id` | `/api/trips` · `/api/trips/{trip_id}/places` |
 | 채팅 | `/chat` | `POST /api/chat` — 서버 코드 없음 |
 
-- 채팅은 화면만 있습니다. 서버는 LangChain으로 새로 만듭니다
-- `documents` 테이블에 장소마다 글(소개 · 이용 정보)과 벡터가 들어갑니다
+- 채팅은 화면만 존재, 서버는 LangChain으로 새로 만든다.
+- `documents` 테이블에 장소마다 글(소개 · 이용 정보)과 벡터가 들어간다.
 
 ## 폴더 구조
 
@@ -77,7 +77,7 @@ trip-mate-lc/
 | frontend | `react-router` | 화면 경로 |
 | frontend | `bootstrap` · `bootstrap-icons` | 화면 꾸미기 · 아이콘 |
 
-이 저장소를 받았다면 아래 실행의 `uv sync` · `npm install`이 모두 설치합니다. 새 프로젝트에서 처음부터 넣을 때는 이렇게 설치합니다.
+저장소 내려받은 후 `uv sync` · `npm install`, 새 프로젝트에서 처음부터 넣을 때는 아래와 같이 설치한다.
 
 ```bash
 cd backend
@@ -121,9 +121,7 @@ cd backend
 uv run pytest -q
 ```
 
-- 테스트는 실제 DB(시드한 경주 장소 · 받아 넣은 장소)에 기댑니다. 장소 수는 테스트에 숫자로 적지 않습니다
-- `test_contract_*.py`는 계약 테스트입니다. 고치지 않습니다
-- 채팅은 테스트가 없습니다. 브라우저에서 확인합니다
+- 테스트는 실제 DB(시드한 경주 장소 · 받아 넣은 장소) 데이터를 기반으로 한다. 장소 수는 테스트에 숫자로 적지 않는다.
 
 ## Claude Code 설정
 
@@ -131,16 +129,16 @@ uv run pytest -q
 
 - `deny` — `.env` 읽기 · 고치기, 계약 테스트 고치기, `git commit` · `git push`
 - `ask` — `backend/tests/` 고치기
-- Stop 훅 — Claude가 답을 끝낼 때 `pytest`를 돌립니다. 실패하면 Claude가 이어서 고칩니다
+- Stop 훅 — Claude가 답을 끝낼 때 `pytest`를 실행한다. 실패하면 Claude가 이어서 고친다.
 
 ## 데이터
 
-- `data/places.json` · `data/clean/intro.json`은 한국관광공사 TourAPI의 경주 장소 스냅숏입니다
-- 벡터 파일은 Voyage `voyage-4-lite`(1024차원)로 만들었습니다
-- 사진(`firstimage`)을 보일 때는 출처 "한국관광공사"를 함께 보입니다
+- `data/places.json` · `data/clean/intro.json`은 한국관광공사 TourAPI의 경주 장소 스냅숏
+- 벡터 파일은 Voyage `voyage-4-lite`(1024차원)로 만든다.
+- 사진(`firstimage`)은 출처 "한국관광공사"를 함께 보여준다.
 
-## 지금구조
+## 현재 구조
 
-채팅 => claude haiku 5.5 => 자연어를주면 그 계산된 토큰을 반환
-임베딩 => voyage 4 lite => 글을 숫자로 변경
-벡터DB => postgres pgvector => 벡터화된 정보를 저장
+채팅 ▸ claude haiku 5.5 ▸ 자연어를 주면 계산된 토큰을 반환 ▸
+임베딩 ▸ voyage 4 lite ▸ 글을 숫자로 변경
+벡터 DB ▸ postgres pgvector ▸ 벡터화된 정보를 저장
