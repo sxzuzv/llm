@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { api } from "../api.js";
 import PlacePhoto from "../components/PlacePhoto.jsx";
 import TripChat from "../components/TripChat.jsx";
+import TripUploads from "../components/TripUploads.jsx";
 import { formatPeriod } from "../tripDays.js";
 
 export default function TripDetail() {
@@ -191,9 +192,8 @@ export default function TripDetail() {
           ))}
           </div>
           <div className="col-lg-5">
-            <div className="sticky-lg-top" style={{ top: 16 }}>
-              <TripChat key={id} tripId={id} onDone={() => setReload((r) => r + 1)} />
-            </div>
+            <TripChat key={id} tripId={id} onDone={() => setReload((r) => r + 1)} />
+            <TripUploads key={id} tripId={id} />
           </div>
         </div>
       )}

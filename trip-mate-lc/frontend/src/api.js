@@ -66,3 +66,39 @@ export async function chatStream(message, tripId, onText, onSources) {
     }
   }
 }
+
+// 파일을 보낼 때는 Content-Type을 직접 넣지 않는다(브라우저가 파일 경계까지 알아서 붙인다). 그래서 api()를 쓰지 않는다
+export async function uploadFile(tripId, file) {
+  const form = new FormData()
+  form.append('file', file)
+
+  let res
+  try {
+    res = await fetch(BASE_URL + '/api/trips/' + tripId + '/uploads', {
+      method: 'POST',
+      body: form
+    })
+  } catch {
+    throw new Error('서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.')
+  }
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw new Error(typeof body.detail === 'string' ? body.detail : '올리지 못했습니다.')
+  }
+  return res.json()
+}
+
+export async function getUploads(tripId) {
+  return await api(`/api/trips/${tripId}/uploads`)
+}
+
+export async function getBookings(tripId) {
+  return await api(`/api/trips/${tripId}/bookings`)
+}
+
+export async function addBooking(tripId, booking) {
+  return await api(`/api/trips/${tripId}/bookings`, {
+    method: 'POST',
+    body: JSON.stringify(booking)
+  })
+}
