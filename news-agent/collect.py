@@ -9,11 +9,15 @@ from email.utils import parsedate_to_datetime
 from typing import Annotated, TypedDict
 
 import feedparser
+from langchain_anthropic import ChatAnthropic
 from langgraph.graph import END, START, StateGraph
 from sqlalchemy import select
 
+from config import settings
 from database import SessionLocal
 from models import Article
+
+model = ChatAnthropic(model='claude-haiku-5-5', api_key=settings.ANTHROPIC_API_KEY)
 
 
 class CollectState(TypedDict):
@@ -57,6 +61,26 @@ def filter_new(state: CollectState):
     return {'new_articles': new_articles}
 
 
+def translate(state: CollectState):
+    korean = []
+    for article in state['new_articles']:
+        if article['source'] == 'sportschosun':
+            korean.append(article)
+
+    prompts = []
+    for article in korean:
+        prompts.append(f"연예 뉴스 제목을 일본어로 번역해줘. 옮긴 제목만 답해. \n{article['title']}")
+
+    answers = model.batch(prompts)
+
+    # korean = 한국어로 된 article
+    # answers = 한국어를 일본어로 번역한 article
+    for article, answer in zip(korean, answers):
+        article['title'] = answer.text
+
+    return {'new_articles': state['new_articles']}
+    
+
 def save(state: CollectState):
     with SessionLocal() as db:
         for article in state['new_articles']:
@@ -70,12 +94,14 @@ builder = StateGraph(CollectState)
 builder.add_node('fetch_yna', fetch_yna)
 builder.add_node('fetch_sportschosun', fetch_sportschosun)
 builder.add_node('filter_new', filter_new)
+builder.add_node('translate', translate)
 builder.add_node('save', save)
 builder.add_edge(START, 'fetch_yna')
 builder.add_edge(START, 'fetch_sportschosun')
 builder.add_edge('fetch_yna', 'filter_new')
 builder.add_edge('fetch_sportschosun', 'filter_new')
-builder.add_edge('filter_new', 'save')
+builder.add_edge('filter_new', 'translate')
+builder.add_edge('translate', 'save')
 builder.add_edge('save', END)
 graph = builder.compile()
 
