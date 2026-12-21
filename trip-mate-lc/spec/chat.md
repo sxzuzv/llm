@@ -1,7 +1,7 @@
 # 채팅 화면
 
 ## 자리
-- 채팅은 일정 상세 화면 안에 둔다. `frontend/src/routes/TripDetail.jsx`의 오른쪽 열이고, `<TripChat key={id} tripId={id} onDone={…} />`로 그린다
+- 채팅은 일정 상세 화면 안에 둔다. `frontend/src/routes/TripDetail.jsx`의 오른쪽 열이고, `<TripChat key={`chat-${id}`} tripId={id} onDone={…} />`로 그린다(같은 부모 안의 `TripUploads`와 key가 겹치지 않게 앞에 이름을 붙인다)
 - 채팅 칸은 `frontend/src/components/TripChat.jsx` 하나. 말풍선 모양은 `frontend/src/chat.css`를 쓴다
 - 메뉴의 "채팅" · `/chat` 주소 · `frontend/src/routes/Chat.jsx`는 없다
 

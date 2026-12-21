@@ -2,7 +2,7 @@
 
 ## 자리
 - 일정 상세 화면 `frontend/src/routes/TripDetail.jsx`의 오른쪽 열, 채팅 칸 아래에 둔다
-- 화면은 `frontend/src/components/TripUploads.jsx` 하나. `TripDetail.jsx`가 `<TripUploads key={id} tripId={id} />`로 그린다
+- 화면은 `frontend/src/components/TripUploads.jsx` 하나. `TripDetail.jsx`가 `<TripUploads key={`uploads-${id}`} tripId={id} />`로 그린다
 
 ## 서버로 보내기
 - `frontend/src/api.js`의 함수

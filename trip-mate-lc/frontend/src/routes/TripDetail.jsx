@@ -192,8 +192,8 @@ export default function TripDetail() {
           ))}
           </div>
           <div className="col-lg-5">
-            <TripChat key={id} tripId={id} onDone={() => setReload((r) => r + 1)} />
-            <TripUploads key={id} tripId={id} />
+            <TripChat key={`chat-${id}`} tripId={id} onDone={() => setReload((r) => r + 1)} />
+            <TripUploads key={`uploads-${id}`} tripId={id} />
           </div>
         </div>
       )}
