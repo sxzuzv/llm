@@ -71,3 +71,30 @@ class Document(Base):
     title: Mapped[str] = mapped_column(String(100))
     text: Mapped[str] = mapped_column(Text)
     embedding: Mapped[list[float] | None] = mapped_column(VECTOR(1024))
+
+
+class PdfChunk(Base):
+    """일정에 올린 안내 문서(PDF)를 쪼갠 조각. 일정이 지워지면 함께 지워진다."""
+
+    __tablename__ = 'pdf_chunks'
+
+    id: Mapped[str] = mapped_column(String(100), primary_key=True)
+    trip_id: Mapped[int] = mapped_column(ForeignKey('trips.id', ondelete='CASCADE'))
+    file_name: Mapped[str]
+    page: Mapped[int]
+    text: Mapped[str]
+    embedding: Mapped[list[float] | None] = mapped_column(VECTOR(1024))
+
+
+class Booking(Base):
+    """일정에 올린 예약 확인서에서 뽑은 예약(기차 · 숙소 · 입장권). start · end는 'YYYY-MM-DD HH:MM' 글자."""
+
+    __tablename__ = 'bookings'
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    trip_id: Mapped[int] = mapped_column(ForeignKey('trips.id', ondelete='CASCADE'))
+    kind: Mapped[str]
+    title: Mapped[str]
+    start: Mapped[str]
+    end: Mapped[str]
+    location: Mapped[str]
