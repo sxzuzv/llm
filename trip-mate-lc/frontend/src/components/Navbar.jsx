@@ -23,11 +23,6 @@ export default function Navbar() {
             </NavLink>
           </li>
           <li className="nav-item">
-            <NavLink to="/chat" className={linkClass}>
-              채팅
-            </NavLink>
-          </li>
-          <li className="nav-item">
             <NavLink to="/favorites" className={linkClass}>
               <i className="bi bi-heart-fill text-danger me-1"></i>찜
               <span className="badge text-bg-secondary ms-1">{count}</span>

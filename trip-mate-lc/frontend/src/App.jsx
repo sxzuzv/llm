@@ -6,7 +6,6 @@ import PlaceDetail from "./routes/PlaceDetail.jsx";
 import PlaceList from "./routes/PlaceList.jsx";
 import TripDetail from "./routes/TripDetail.jsx";
 import TripList from "./routes/TripList.jsx";
-import Chat from './routes/Chat.jsx'
 
 export default function App() {
   const { error } = useFavorites();
@@ -26,7 +25,6 @@ export default function App() {
         <Route path="/favorites" element={<Favorites />} />
         <Route path="/trips" element={<TripList />} />
         <Route path="/trips/:id" element={<TripDetail />} />
-        <Route path="/chat" element={<Chat />} />
       </Routes>
     </>
   );

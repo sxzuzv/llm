@@ -17,12 +17,25 @@ export async function api(path, options = {}) {
   return res.status === 204 ? null : res.json();
 }
 
-export async function chatStream(message, threadId, onText, onSources) {
-  const res = await fetch(BASE_URL + '/api/chat', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({message: message, thread_id: threadId})
-  })
+export async function getChatHistory(tripId) {
+  return await api(`/api/trips/${tripId}/chat`)
+}
+
+export async function chatStream(message, tripId, onText, onSources) {
+  let res
+  try {
+    res = await fetch(BASE_URL + '/api/trips/' + tripId + '/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: message })
+    })
+  } catch {
+    throw new Error('서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.')
+  }
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw new Error(typeof body.detail === 'string' ? body.detail : '답을 받지 못했습니다.')
+  }
 
   const reader = res.body.getReader()
   const decoder = new TextDecoder()

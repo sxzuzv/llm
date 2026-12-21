@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from 'react-router';
 import { api } from "../api.js";
 import PlacePhoto from "../components/PlacePhoto.jsx";
+import TripChat from "../components/TripChat.jsx";
 import { formatPeriod } from "../tripDays.js";
 
 export default function TripDetail() {
@@ -87,7 +88,7 @@ export default function TripDetail() {
   }
 
   return (
-    <div className="container py-4" style={{ maxWidth: 800 }}>
+    <div className="container py-4" style={{ maxWidth: 1200 }}>
       <Link to="/trips" className="btn btn-link px-0 mb-3">
         <i className="bi bi-arrow-left me-1"></i>일정 목록
       </Link>
@@ -99,7 +100,8 @@ export default function TripDetail() {
       )}
       {!error && trip === null && <p className="text-muted">불러오는 중...</p>}
       {trip && (
-        <>
+        <div className="row g-4">
+          <div className="col-lg-7">
           <h1 className="h3">{trip.title}</h1>
           <p className="text-muted">
             {formatPeriod(trip.start_date, trip.end_date)}
@@ -187,7 +189,13 @@ export default function TripDetail() {
               </ul>
             </section>
           ))}
-        </>
+          </div>
+          <div className="col-lg-5">
+            <div className="sticky-lg-top" style={{ top: 16 }}>
+              <TripChat key={id} tripId={id} onDone={() => setReload((r) => r + 1)} />
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
