@@ -45,7 +45,7 @@ def collect_sportschosun_entertainment():
                 continue
 
             article = Article(
-                source='yna',
+                source='sportschosun',
                 title=entry.title,
                 link=entry.link,
                 published=parsedate_to_datetime(entry.published),
