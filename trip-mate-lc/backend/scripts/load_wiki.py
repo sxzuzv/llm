@@ -7,8 +7,8 @@ from sqlalchemy.dialects.postgresql import insert
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))  # backend 폴더에서 database · models를 찾게
 
+from ai.llm import embeddings
 from database import SessionLocal
-from deps import vo
 from models import Document
 
 DATA_DIR = Path(__file__).resolve().parent.parent.parent / 'data'
@@ -37,8 +37,8 @@ def load():
     texts = []
     for row in rows:
         texts.append(row['text'])
-    result = vo.embed(texts, model='voyage-4-lite', input_type='document')
-    for row, vector in zip(rows, result.embeddings):
+    vectors = embeddings.embed_documents(texts)
+    for row, vector in zip(rows, vectors):
         row['embedding'] = vector
 
     stmt = insert(Document)
