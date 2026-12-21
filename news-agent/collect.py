@@ -1,63 +1,84 @@
+"""
+신문사별 연예 뉴스 수집 그래프
+
+START > yna(연합뉴스) 데이터 수집
+      > sportschosun(스포츠조선) 데이터 수집 > 새로운 글 체크 > 번역 > 저장 > END
+"""
+import operator
 from email.utils import parsedate_to_datetime
+from typing import Annotated, TypedDict
 
 import feedparser
+from langgraph.graph import END, START, StateGraph
 from sqlalchemy import select
 
 from database import SessionLocal
 from models import Article
 
 
-def collect_yna_entertainment():
-    feed = feedparser.parse('https://www.yna.co.kr/rss/entertainment.xml')
+class CollectState(TypedDict):
+    fetched: Annotated[list[dict], operator.add]
+    new_articles: list[dict]
+    saved_count: int
+
+
+def read_feed(url, source):
+    feed = feedparser.parse(url)
+    articles = []
+
+    for entry in feed.entries:
+        articles.append({
+            'source': source,
+            'title': entry.title,
+            'link': entry.link,
+            'published': parsedate_to_datetime(entry.published),
+            'summary': entry.summary
+        })
+
+    return articles
+
+def fetch_yna(state: CollectState):
+    return {'fetched': read_feed('https://www.yna.co.kr/rss/entertainment.xml', 'yna')}
+
+
+def fetch_sportschosun(state: CollectState):
+    return {'fetched': read_feed('https://www.sportschosun.com/rss/index_enter.htm', 'sportschosun')}
+
+
+def filter_new(state: CollectState):
+    new_articles = []
 
     with SessionLocal() as db:
-        new_count = 0
+        for article in state['fetched']:
+            found = db.scalar(select(Article).where(Article.link == article['link']))
+            if not found:
+                new_articles.append(article)
 
-        for entry in feed.entries:
-            found = db.scalar(select(Article).where(Article.link == entry.link))
-            if found:
-                continue
-
-            article = Article(
-                source='yna',
-                title=entry.title,
-                link=entry.link,
-                published=parsedate_to_datetime(entry.published),
-                summary=entry.summary
-            )
-            db.add(article)
-
-            new_count += 1
-
-        db.commit()
-    print('[연합뉴스 연예] 저장 완료', new_count, '/', len(feed.entries))
+    return {'new_articles': new_articles}
 
 
-def collect_sportschosun_entertainment():
-    feed = feedparser.parse('https://www.sportschosun.com/rss/index_enter.htm')
-
+def save(state: CollectState):
     with SessionLocal() as db:
-        new_count = 0
-
-        for entry in feed.entries:
-            found = db.scalar(select(Article).where(Article.link == entry.link))
-            if found:
-                continue
-
-            article = Article(
-                source='sportschosun',
-                title=entry.title,
-                link=entry.link,
-                published=parsedate_to_datetime(entry.published),
-                summary=entry.summary
-            )
-            db.add(article)
-
-            new_count += 1
-
+        for article in state['new_articles']:
+            db.add(Article(**article))
         db.commit()
-    print('[스포츠조선 연예] 저장 완료', new_count, '/' , len(feed.entries))
+
+    return {'saved_count': len(state['new_articles'])}
 
 
-collect_yna_entertainment()
-collect_sportschosun_entertainment()
+builder = StateGraph(CollectState)
+builder.add_node('fetch_yna', fetch_yna)
+builder.add_node('fetch_sportschosun', fetch_sportschosun)
+builder.add_node('filter_new', filter_new)
+builder.add_node('save', save)
+builder.add_edge(START, 'fetch_yna')
+builder.add_edge(START, 'fetch_sportschosun')
+builder.add_edge('fetch_yna', 'filter_new')
+builder.add_edge('fetch_sportschosun', 'filter_new')
+builder.add_edge('filter_new', 'save')
+builder.add_edge('save', END)
+graph = builder.compile()
+
+if __name__ == '__main__':
+    result = graph.invoke({})
+    print('저장', result['saved_count'], '건')
