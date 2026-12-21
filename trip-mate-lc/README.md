@@ -20,35 +20,49 @@
 ```
 trip-mate-lc/
 ├── CLAUDE.md            # Claude Code에게 주는 약속
-├── .claude/settings.json  # Claude Code 권한 · Stop 훅
+├── .claude/settings.json  # Claude Code 권한
+├── compose.yaml         # DB(PostgreSQL + pgvector) 컨테이너
 ├── spec/               # 기능마다 스펙(주소 · 응답 · 화면 경로)
+├── screenshots/        # 화면 스크린샷
 ├── data/
 │   ├── places.json            # 경주 장소(TourAPI)
 │   ├── place_vectors.json     # 장소 벡터
 │   ├── clean/intro.json       # 장소 글(소개 · 이용 정보)
-│   └── document_vectors.json  # 장소 글 벡터
+│   ├── document_vectors.json  # 장소 글 벡터
+│   └── wiki_docs.json         # 위키 글(load_wiki.py가 쪼개 넣는다)
 ├── backend/
 │   ├── main.py          # 앱 · 라우터 붙이는 곳
 │   ├── config.py        # .env 읽기
 │   ├── database.py      # engine · SessionLocal · Base
-│   ├── models.py        # 테이블(places · trips · trip_places · favorites · documents)
+│   ├── models.py        # 테이블(places · trips · trip_places · favorites · documents · pdf_chunks · bookings)
 │   ├── schemas.py       # 요청 · 응답 모양
 │   ├── deps.py          # get_db · Voyage 클라이언트
-│   ├── routers/         # places · trips · favorites
+│   ├── routers/         # places · trips · favorites · chat(일정별 채팅) · uploads(여행 서류)
+│   ├── ai/              # AI 공통 코드
+│   │   ├── llm.py             # 채팅 모델 · 임베딩 모델
+│   │   ├── store.py           # 벡터 검색(places · documents · pdf_chunks) · 리랭커
+│   │   └── upload_graph.py    # 여행 서류 처리 그래프(분류 → 안내 문서 저장 · 예약 추출)
+│   ├── eval/            # 글 검색 점수 재기(doc_eval.json · score.py · hyde.py)
 │   ├── tests/           # pytest(test_contract_*는 계약 테스트)
-│   ├── alembic/         # 테이블 리비전
+│   ├── alembic/         # 테이블 리비전(0001 ~ 0008)
 │   └── scripts/         # 데이터 넣기 · 모으기
 │       ├── seed.py            # places.json · 장소 벡터 → DB
 │       ├── load_documents.py  # 장소 글 · 글 벡터 → documents
+│       ├── load_wiki.py       # 위키 글 쪼개기 · 임베딩 → documents
 │       ├── collect_area.py    # TourAPI 지역 장소 받기 → places · documents
+│       ├── reembed.py         # 임베딩 모델을 바꿨을 때 places · documents 벡터 다시 만들기
 │       └── collect_intro.py   # TourAPI 음식점 이용 정보를 받아 본 스크립트(결과는 data/clean/intro.json에 있어 돌리지 않는다)
-└── frontend/src/
-    ├── main.jsx         # 시작 · Provider
-    ├── App.jsx          # 메뉴 · 경로
-    ├── api.js           # 서버 요청 · 스트리밍 받기
-    ├── routes/          # 화면(장소 목록 · 상세 · 일정 · 찜 · 채팅)
-    ├── components/      # 메뉴 · 장소 카드 · 사진 · 찜 버튼 · 일정에 담기
-    └── hooks/           # useFavorites(찜 Context)
+└── frontend/
+    ├── e2e/             # Playwright(브라우저) 테스트
+    ├── playwright.config.js
+    └── src/
+        ├── main.jsx         # 시작 · Provider
+        ├── App.jsx          # 메뉴 · 경로
+        ├── api.js           # 서버 요청 · 스트리밍 받기 · 파일 올리기
+        ├── chat.css         # 채팅 말풍선 · 인용 모양
+        ├── routes/          # 화면(장소 목록 · 상세 · 일정 목록 · 일정 상세 · 찜)
+        ├── components/      # 메뉴 · 장소 카드 · 사진 · 찜 버튼 · 일정에 담기 · 일정별 채팅(TripChat) · 여행 서류(TripUploads)
+        └── hooks/           # useFavorites(찜 Context)
 ```
 
 ## 패키지
