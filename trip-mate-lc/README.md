@@ -78,12 +78,12 @@ npm install react-router bootstrap bootstrap-icons
 ## 실행
 
 ```bash
-docker compose up -d
+cp backend/.env.example backend/.env     # POSTGRES_PASSWORD · DB_URL · ANTHROPIC_API_KEY · VOYAGE_API_KEY를 내 값으로
+docker compose --env-file backend/.env up -d     # DB 비밀번호를 .env에서 가져온다
 ```
 
 ```bash
 cd backend
-cp .env.example .env     # DB_URL · ANTHROPIC_API_KEY · VOYAGE_API_KEY를 내 값으로
 uv sync
 uv run alembic upgrade head
 uv run python scripts/seed.py

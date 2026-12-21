@@ -10,6 +10,7 @@ class Settings(BaseSettings):
 
     DB_URL: str
     ANTHROPIC_API_KEY: str
+    POSTGRES_PASSWORD: str
     VOYAGE_API_KEY: str
     DATA_GO_KR_KEY: str = ''
 
