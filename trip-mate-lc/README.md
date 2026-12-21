@@ -69,6 +69,8 @@ trip-mate-lc/
 cd backend
 uv add "fastapi[standard]" sqlalchemy "psycopg[binary]" alembic pydantic-settings voyageai pgvector
 uv add --dev pytest
+uv add langchain-voyageai langchain-postgres
+uv add langchain-ollama pypdf
 ```
 
 ```bash
@@ -122,3 +124,9 @@ uv run pytest -q
 - `data/places.json` · `data/clean/intro.json`은 한국관광공사 TourAPI의 경주 장소 스냅숏입니다
 - 벡터 파일은 Voyage `voyage-4-lite`(1024차원)로 만들었습니다
 - 사진(`firstimage`)을 보일 때는 출처 "한국관광공사"를 함께 보입니다
+
+## 지금구조
+
+채팅 => claude haiku 5.5 => 자연어를주면 그 계산된 토큰을 반환
+임베딩 => voyage 4 lite => 글을 숫자로 변경
+벡터DB => postgres pgvector => 벡터화된 정보를 저장
