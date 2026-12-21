@@ -80,6 +80,30 @@ def read_article(link: str):
     return text
 
 
+READER_PROMPT = '''
+너는 연예계 아티클 요약 담당이야.
+받은 주소의 원문을 read_article로 읽고, 한국어로 요약해.
+
+- 무엇인지, 왜 나왔는지, 핵심 내용을 다섯 줄 안으로 요약한다.
+- 원문을 읽지 못한 경우, 못 읽었다고 답한다.
+'''
+
+reader = create_agent(
+    model,
+    tools=[read_article],
+    system_prompt=READER_PROMPT
+)
+
+
+@tool
+def summarize_article(link: str):
+    """
+    link의 원문을 요약 담당이 읽고, 한국어로 요약해준다.
+    """
+    result = reader.invoke({'messages': [{'role': 'user', 'content': link}]})
+    return result['messages'][-1].text
+
+
 SYSTEM_PROMPT = '''
 너는 연예계 소식 비서야. 짧게 한국어로 답해줘.
 
@@ -89,6 +113,6 @@ SYSTEM_PROMPT = '''
 
 agent = create_agent(
     model,
-    tools=[recent_articles, search_articles, read_article],
+    tools=[recent_articles, search_articles, summarize_article],
     system_prompt=SYSTEM_PROMPT
 )
