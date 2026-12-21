@@ -1,7 +1,6 @@
 from datetime import date
 
-from pydantic import BaseModel, ConfigDict, field_validator, model_validator
-from typing import Literal
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 class PlaceListOut(BaseModel):
     """목록용 — 긴 overview는 뺀다."""
@@ -84,11 +83,6 @@ class TripDetailOut(TripOut):
     places: list[TripPlaceOut]
 
 
-# class ChatMessage(BaseModel):
-#     role: Literal['user', 'assistant']
-#     content: str
-
 class ChatIn(BaseModel):
-    # messages: list[ChatMessage]
-    message: str
-    thread_id: str
+    # 어느 일정의 채팅인지는 주소(/api/trips/{trip_id}/chat)가 정한다
+    message: str = Field(min_length=1)
