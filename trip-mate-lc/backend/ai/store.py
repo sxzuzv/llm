@@ -1,4 +1,5 @@
 from langchain_postgres import PGEngine, PGVectorStore
+from langchain_voyageai import VoyageAIRerank
 
 from ai.llm import embeddings
 from config import settings
@@ -26,4 +27,11 @@ document_store = PGVectorStore.create_sync(
     content_column='text',
     embedding_column='embedding',
     metadata_columns=['title', 'id'],
+)
+
+# 리랭커 — 1차로 뽑은 후보를 질문과 더 맞는 순서로 다시 줄 세워 위에서 5개만 남긴다
+reranker = VoyageAIRerank(
+    model='rerank-2.5-lite',
+    voyage_api_key=settings.VOYAGE_API_KEY,
+    top_k=5,
 )

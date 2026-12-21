@@ -10,10 +10,11 @@ from langchain_anthropic import ChatAnthropic
 from langgraph.checkpoint.postgres import PostgresSaver
 from sqlalchemy import select
 
+from ai.store import document_store, reranker
 from config import settings
 from database import SessionLocal
 from deps import vo
-from models import Document, Place, TripPlace
+from models import Place, TripPlace
 from routers import trips
 from schemas import ChatIn, TripIn, TripPlaceIn
 
@@ -94,22 +95,20 @@ def search_documents(query: str):
     경주 장소 638곳의 글에서 질문과 뜻이 가까운 글을 5개 찾는다. 글에는 소개, 휴무일, 영업시간, 주차 등의 이용 정보가 있다.
     """
     print('글 검색:', query)
-    result = vo.embed([query], model='voyage-4-lite', input_type='query')
-    query_vector = result.embeddings[0]
 
-    with SessionLocal() as db:
-        stmt = select(Document).order_by(Document.embedding.cosine_distance(query_vector)).limit(5)
-        documents = db.scalars(stmt).all()
+    # 1차 — 뜻이 가까운 글 후보 20개, 2차 — 리랭커가 질문과 다시 비교해 5개만 남김
+    candidates = document_store.similarity_search(query, k=20)
+    documents = reranker.compress_documents(candidates, query)
 
-        results = []
-        for document in documents:
-            results.append({
-                'type': 'search_result',
-                'source': document.id,
-                'title': document.title,
-                'content': [{'type': 'text', 'text': document.text}],
-                'citations': {'enabled': True}
-            })
+    results = []
+    for document in documents:
+        results.append({
+            'type': 'search_result',
+            'source': document.metadata['id'],
+            'title': document.metadata['title'],
+            'content': [{'type': 'text', 'text': document.page_content}],
+            'citations': {'enabled': True}
+        })
     return results
 
 

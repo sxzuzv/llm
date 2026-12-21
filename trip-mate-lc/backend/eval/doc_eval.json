@@ -1,0 +1,178 @@
+[
+  {
+    "question": "유수정 쉬는날 영업시간",
+    "has_name": true,
+    "answer_ids": [
+      "135911"
+    ]
+  },
+  {
+    "question": "수석정 쉬는날 영업시간",
+    "has_name": true,
+    "answer_ids": [
+      "133967"
+    ]
+  },
+  {
+    "question": "경주 첨성대 이용 시간 쉬는 날 주차",
+    "has_name": true,
+    "answer_ids": [
+      "126207"
+    ]
+  },
+  {
+    "question": "맷돌순두부 쉬는 날",
+    "has_name": true,
+    "answer_ids": [
+      "403847"
+    ]
+  },
+  {
+    "question": "반도식당 영업시간",
+    "has_name": true,
+    "answer_ids": [
+      "2876449"
+    ]
+  },
+  {
+    "question": "대릉갈비 주차",
+    "has_name": true,
+    "answer_ids": [
+      "2807684"
+    ]
+  },
+  {
+    "question": "불국사 이용 시간 입장 마감",
+    "has_name": true,
+    "answer_ids": [
+      "126166"
+    ]
+  },
+  {
+    "question": "동궁과 월지 관람시간",
+    "has_name": true,
+    "answer_ids": [
+      "128526"
+    ]
+  },
+  {
+    "question": "석하한정식 영업시간 쉬는날",
+    "has_name": true,
+    "answer_ids": [
+      "133970"
+    ]
+  },
+  {
+    "question": "훌림목 메뉴",
+    "has_name": true,
+    "answer_ids": [
+      "2902567"
+    ]
+  },
+  {
+    "question": "신라 14면체 주사위 주령구는 무슨 나무로 만들었나",
+    "has_name": false,
+    "answer_ids": [
+      "wiki-116"
+    ]
+  },
+  {
+    "question": "아기를 넣어 만들었다는 전설이 있는 종",
+    "has_name": false,
+    "answer_ids": [
+      "wiki-162",
+      "wiki-135",
+      "wiki-136",
+      "wiki-158",
+      "wiki-160"
+    ]
+  },
+  {
+    "question": "신라 왕궁의 수세식 화장실 유적",
+    "has_name": false,
+    "answer_ids": [
+      "wiki-94",
+      "wiki-103",
+      "wiki-104",
+      "wiki-115"
+    ]
+  },
+  {
+    "question": "조선 시대에 얼음을 보관하던 창고",
+    "has_name": false,
+    "answer_ids": [
+      "126204",
+      "wiki-174",
+      "wiki-169",
+      "wiki-170",
+      "wiki-171",
+      "wiki-172",
+      "wiki-173"
+    ]
+  },
+  {
+    "question": "동양에서 가장 오래된 천문대",
+    "has_name": false,
+    "answer_ids": [
+      "126207",
+      "wiki-39",
+      "wiki-40",
+      "wiki-41",
+      "wiki-42",
+      "wiki-43",
+      "wiki-44",
+      "wiki-45",
+      "wiki-46",
+      "wiki-47"
+    ]
+  },
+  {
+    "question": "목요일에 쉬는 순두부 식당",
+    "has_name": false,
+    "answer_ids": [
+      "403847"
+    ]
+  },
+  {
+    "question": "수플레 파는 한옥 카페",
+    "has_name": false,
+    "answer_ids": [
+      "2838895",
+      "2902567",
+      "2904334"
+    ]
+  },
+  {
+    "question": "주차 되는 한정식집",
+    "has_name": false,
+    "answer_ids": [
+      "2840380",
+      "133970",
+      "2900576",
+      "134159",
+      "2774281",
+      "133967",
+      "2902868",
+      "2904456",
+      "2838717",
+      "2736667",
+      "2762860"
+    ]
+  },
+  {
+    "question": "고분 모양으로 만든 빵",
+    "has_name": false,
+    "answer_ids": [
+      "2989036"
+    ]
+  },
+  {
+    "question": "월요일에 쉬는 한우 갈비집",
+    "has_name": false,
+    "answer_ids": [
+      "2840506",
+      "2840380",
+      "2876449"
+    ]
+  }
+]
