@@ -207,13 +207,14 @@ def test_일정을_지우면_연결도_사라진다(장소들):
     trip = 만들기()
     담기(trip['id'], 장소들[0], 1)
     담기(trip['id'], 장소들[1], 2)
+    before = len(client.get('/api/places').json())
     res = client.delete(f"/api/trips/{trip['id']}")
     assert res.status_code == 204
     assert client.get(f"/api/trips/{trip['id']}").status_code == 404
     with SessionLocal() as db:
         n = db.scalar(text('SELECT count(*) FROM trip_places WHERE trip_id = :i'), {'i': trip['id']})
     assert n == 0
-    assert len(client.get('/api/places').json()) == 638
+    assert len(client.get('/api/places').json()) == before
 
 
 # 19. 장소 넣기 정상
@@ -281,11 +282,12 @@ def test_장소_빼기(장소들):
     trip = 만들기()
     담기(trip['id'], 장소들[0], 1)
     담기(trip['id'], 장소들[1], 1)
+    before = len(client.get('/api/places').json())
     res = client.delete(f"/api/trips/{trip['id']}/places/{장소들[0]}")
     assert res.status_code == 204
     places = client.get(f"/api/trips/{trip['id']}").json()['places']
     assert [p['contentid'] for p in places] == [장소들[1]]
-    assert len(client.get('/api/places').json()) == 638
+    assert len(client.get('/api/places').json()) == before
 
 
 # 26. 담기지 않은 장소 · 없는 일정은 404

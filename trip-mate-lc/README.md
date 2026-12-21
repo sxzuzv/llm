@@ -1,6 +1,6 @@
 # trip-mate-lc
 
-경주 여행 도우미 웹앱의 LangChain 시작 저장소입니다. 장소 · 찜 · 내 일정 · 의미 검색은 들어 있고, AI 기능은 LangChain으로 새로 만듭니다. `backend/`는 FastAPI 서버, `frontend/`는 React 화면입니다. 폴더 나눔은 insta와 같습니다.
+여행 도우미 웹앱의 LangChain 시작 저장소입니다. 장소 · 찜 · 내 일정 · 의미 검색은 들어 있고, AI 기능은 LangChain으로 새로 만듭니다. `backend/`는 FastAPI 서버, `frontend/`는 React 화면입니다. 폴더 나눔은 insta와 같습니다.
 
 ## 기능
 
@@ -13,7 +13,7 @@
 | 채팅 | `/chat` | `POST /api/chat` — 서버 코드 없음 |
 
 - 채팅은 화면만 있습니다. 서버는 LangChain으로 새로 만듭니다
-- `documents` 테이블에 장소 638곳의 글(소개 · 이용 정보)과 벡터가 들어갑니다
+- `documents` 테이블에 장소마다 글(소개 · 이용 정보)과 벡터가 들어갑니다
 
 ## 폴더 구조
 
@@ -23,7 +23,7 @@ trip-mate-lc/
 ├── .claude/settings.json  # Claude Code 권한 · Stop 훅
 ├── spec/               # 기능마다 스펙(주소 · 응답 · 화면 경로)
 ├── data/
-│   ├── places.json            # 경주 장소 638곳(TourAPI)
+│   ├── places.json            # 경주 장소(TourAPI)
 │   ├── place_vectors.json     # 장소 벡터
 │   ├── clean/intro.json       # 장소 글(소개 · 이용 정보)
 │   └── document_vectors.json  # 장소 글 벡터
@@ -40,6 +40,7 @@ trip-mate-lc/
 │   └── scripts/         # 데이터 넣기 · 모으기
 │       ├── seed.py            # places.json · 장소 벡터 → DB
 │       ├── load_documents.py  # 장소 글 · 글 벡터 → documents
+│       ├── collect_area.py    # TourAPI 지역 장소 받기 → places · documents
 │       └── collect_intro.py   # TourAPI 음식점 이용 정보를 받아 본 스크립트(결과는 data/clean/intro.json에 있어 돌리지 않는다)
 └── frontend/src/
     ├── main.jsx         # 시작 · Provider
@@ -104,7 +105,7 @@ cd backend
 uv run pytest -q
 ```
 
-- 테스트는 시드한 DB(638곳)에 기댑니다
+- 테스트는 실제 DB(시드한 경주 장소 · 받아 넣은 장소)에 기댑니다. 장소 수는 테스트에 숫자로 적지 않습니다
 - `test_contract_*.py`는 계약 테스트입니다. 고치지 않습니다
 - 채팅은 테스트가 없습니다. 브라우저에서 확인합니다
 

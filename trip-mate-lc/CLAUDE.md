@@ -1,6 +1,6 @@
 # trip-mate-lc
 
-경주 여행 도우미 웹앱이다. 장소 · 찜 · 내 일정 · 의미 검색은 들어 있다. AI 기능은 LangChain으로 새로 만든다. 나는 결과를 읽고 설명할 수 있을 때 커밋한다.
+여행 도우미 웹앱이다. 장소 · 찜 · 내 일정 · 의미 검색은 들어 있다. AI 기능은 LangChain으로 새로 만든다. 나는 결과를 읽고 설명할 수 있을 때 커밋한다.
 
 ## 스택 · 폴더 — insta와 같은 모양
 
@@ -19,8 +19,9 @@
 
 ## 데이터
 
-- `data/places.json` — 경주 TourAPI 스냅숏 638곳. 시드는 이 파일과 `data/place_vectors.json`에서 넣는다(`uv run python scripts/seed.py`). 이 파일들은 고치지 않는다
+- `data/places.json` — 경주 TourAPI 스냅숏. 시드는 이 파일과 `data/place_vectors.json`에서 넣는다(`uv run python scripts/seed.py`). 이 파일들은 고치지 않는다
 - `documents` 테이블 — 장소 글(`data/clean/intro.json`)과 벡터(`data/document_vectors.json`). `uv run python scripts/load_documents.py`
+- 서울 서대문구 장소 · 글은 `scripts/collect_area.py`가 TourAPI에서 받아 넣는다. 다시 돌려도 바뀐 장소만 받는다
 - 컬럼 이름 · 값은 TourAPI가 준 그대로 쓴다: `contentid` · `contenttypeid` · `title` · `addr1` · `firstimage` · `cpyrhtDivCd` · `mapx` · `mapy` · `modifiedtime` · `overview`. TourAPI에 없는 컬럼은 벡터 `embedding` 하나뿐이다
 - `contenttypeid` — 12 관광지 · 14 문화시설 · 15 축제 · 25 여행코스 · 28 레포츠 · 32 숙박 · 38 쇼핑 · 39 음식점
 - 사진(`firstimage`)은 비어 있을 수 있다. 사진을 프론트에 보이면 `cpyrhtDivCd`(사진 저작권 유형)에 맞게 출처 "한국관광공사"를 함께 보인다
@@ -31,7 +32,7 @@
 - `backend/tests/test_contract_*.py`(계약 테스트)는 강사가 준 약속을 확인한다 — 계약 테스트는 고치지 않는다
 - 서버를 고치면 `backend/`에서 `uv run pytest -q` — 모두 통과해야 끝이다
 - 테스트 하나만: `uv run pytest -q tests/test_seed.py`
-- 테스트는 실제 DB(시드한 638곳)에 기댄다 — insta와 같다. 테스트가 새로 만든 데이터는 그 테스트가 끝날 때 지운다. `uv run python scripts/seed.py`는 내가 돌린다
+- 테스트는 실제 DB(시드한 경주 장소 · 받아 넣은 장소)에 기댄다 — insta와 같다. 장소 수는 지역을 받으면 바뀌니 테스트에 숫자로 적지 않는다. 테스트가 새로 만든 데이터는 그 테스트가 끝날 때 지운다. `uv run python scripts/seed.py`는 내가 돌린다
 - 프론트에는 테스트가 없다. 프론트를 바꾸면 브라우저에서 무엇을 보면 되는지 알려 준다
 
 ## 하지 말 것

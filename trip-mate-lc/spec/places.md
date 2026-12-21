@@ -32,7 +32,7 @@ uv run pytest -q -k contract                           # 계약 테스트 모두
 uv run pytest -q                                       # 내 테스트까지 모두
 ```
 
-- 실제 DB(시드한 638곳)를 쓴다. 테스트가 새로 만든 데이터는 그 테스트가 끝날 때 지운다
+- 실제 DB(시드한 경주 장소 · 받아 넣은 장소)를 쓴다. 장소 수는 지역을 받으면 바뀌니 숫자로 적지 않는다. 테스트가 새로 만든 데이터는 그 테스트가 끝날 때 지운다
 
 ## 장소
 
@@ -43,7 +43,7 @@ uv run pytest -q                                       # 내 테스트까지 모
 
 - 목록의 장소: `contentid` · `contenttypeid` · `title` · `addr1` · `firstimage` · `cpyrhtDivCd` · `mapx` · `mapy` · `modifiedtime`(`overview`는 넣어도 빼도 된다)
 - 상세의 장소: 위 아홉 칸 + `overview`
-- `?contenttypeid=39` → 음식점만(214곳). 없는 분류 → `[]` 200
+- `?contenttypeid=39` → 음식점만. 없는 분류 → `[]` 200
 - 목록 순서는 정하지 않는다
 - 장소 표 이름은 `places`. 컬럼은 TourAPI 이름 · 값 그대로, 모두 문자열
 
