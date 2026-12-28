@@ -187,6 +187,9 @@ def pick(state: BriefingState):
     글 목록 (출처 | link | 제목):
     {article_list}
     사용자의 관심사에 맞는 글을 yna와 sportschosun에서 각각 세 개까지 골라줘.
+    관심사에 적힌 인물이나 그룹, 분야와 직접 관련된 글만 골라줘(한글, 일본어, 영어 표기 포함).
+    같은 K-POP이나 연예 소식이라는 이유만으로는 고르지 마.
+    세 개를 채우지 않아도 되고, 적합한 글이 없다면 빈 목록을 반환해.
     '''
 
     result = picker.invoke(prompt)
@@ -224,10 +227,17 @@ def summarize_one(state: ArticleState):
 def to_each_article(state: BriefingState):
     sends = []
 
+    if not state['articles']:
+        return 'no_article'
+
     for article in state['articles']:
         sends.append(Send('summarize_one', {'article': article}))
 
     return sends
+
+
+def no_article(state: BriefingState):
+    return {'briefing': '관심사에 맞는 기사가 없습니다.'}
 
 
 def write_briefing(state: BriefingState):
@@ -248,13 +258,15 @@ builder.add_node('pick', pick)
 # builder.add_node('summarize_all', summarize_all)
 builder.add_node('summarize_one', summarize_one)
 builder.add_node('write_briefing', write_briefing)
+builder.add_node('no_article', no_article)
 
 builder.add_edge(START, 'pick')
 # builder.add_edge('pick', 'summarize_all')
 # builder.add_edge('summarize_all', 'write_briefing')
-builder.add_conditional_edges('pick', to_each_article, ['summarize_one'])
+builder.add_conditional_edges('pick', to_each_article, ['summarize_one', 'no_article'])
 builder.add_edge('summarize_one', 'write_briefing')
 builder.add_edge('write_briefing', END)
+builder.add_edge('no_article', END)
 briefing_graph = builder.compile()
 
 
