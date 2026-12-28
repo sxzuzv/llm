@@ -11,6 +11,8 @@ from langgraph.types import Send
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
+import httpx
+
 from config import settings
 from database import SessionLocal
 from models import Article
@@ -284,6 +286,26 @@ def make_briefing(runtime: ToolRuntime[UserContext]):
     return result.get('briefing', '관심사에 맞는 최근 글이 없습니다.')
 
 
+ISSUES_URL=f'https://api.github.com/repos/{settings.GITHUB_REPO}/issues'
+GITHUB_HEADERS = {'Authorization': f'Bearer {settings.GITHUB_TOKEN}'}
+
+@tool
+def create_issue(title: str, body: str):
+    """
+    프로젝트 저장소에 새로운 github 이슈를 생성한다.
+    """
+    response = httpx.post(
+        ISSUES_URL,
+        headers=GITHUB_HEADERS,
+        json={'title': title, 'body': body}
+    )
+
+    if response.status_code != 201:
+        return f'이슈 생성 실패 {response.status_code} / {response.text}'
+
+    return response.json()['html_url']
+
+
 # ---------------------------------------------------------------
 # 메인 에이전트
 # ---------------------------------------------------------------
@@ -295,6 +317,7 @@ SYSTEM_PROMPT = '''
 - 찾은 글이 없으면 없다고 말해줘.
 - 사용자가 관심 있는 연예인이나 분야를 말하면 save_interests로 저장하고, 관심사를 물어보면 get_interests로 확인해.
 - 브리핑을 부탁받으면 make_briefing을 사용해서 받은 브리핑을 그대로 전달해.
+- 사용자가 프로젝트의 버그나 할일을 말하면 create_issue로 이슈를 생성해.
 '''
 
 agent = create_agent(
@@ -306,6 +329,7 @@ agent = create_agent(
         save_interests,
         get_interests,
         make_briefing,
+        create_issue
     ],
     system_prompt=SYSTEM_PROMPT,
     context_schema=UserContext

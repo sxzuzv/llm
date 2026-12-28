@@ -10,5 +10,7 @@ class Settings(BaseSettings):
     ANTHROPIC_API_KEY: str
     POSTGRES_PASSWORD: str
     DISCORD_BOT_TOKEN: str
+    GITHUB_TOKEN: str
+    GITHUB_REPO: str
 
 settings = Settings()
