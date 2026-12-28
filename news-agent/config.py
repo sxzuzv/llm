@@ -9,5 +9,6 @@ class Settings(BaseSettings):
     DB_URL: str
     ANTHROPIC_API_KEY: str
     POSTGRES_PASSWORD: str
+    DISCORD_BOT_TOKEN: str
 
 settings = Settings()

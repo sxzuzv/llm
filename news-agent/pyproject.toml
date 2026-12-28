@@ -5,6 +5,7 @@ requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.20.1",
     "colorama>=0.4.6",
+    "discord-py>=2.7.1",
     "feedparser>=6.0.14",
     "langchain>=1.7.0",
     "langchain-anthropic>=1.9.1",
