@@ -12,5 +12,6 @@ class Settings(BaseSettings):
     DISCORD_BOT_TOKEN: str
     GITHUB_TOKEN: str
     GITHUB_REPO: str
+    GEMINI_API_KEY: str
 
 settings = Settings()
