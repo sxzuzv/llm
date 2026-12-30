@@ -6,6 +6,7 @@ import discord
 from langchain_core.messages import convert_to_messages
 from langgraph_sdk import get_client
 
+from approval import APPROVE, UNCLEAR, describe, judge
 from config import settings
 from voice import listen, speak
 
@@ -71,14 +72,30 @@ async def reply(message):
 
     if state['interrupts']:
         # 승인 대기 중인 경우: 이번 메시지를 승인/거절 답변으로 처리
-        if text == '승인':
+        requests = state['interrupts'][0]['value']['action_requests']
+        verdict = judge(text)
+
+        # 애매하면 실행하지도 거절하지도 않고, 승인 대기 상태로 둔 채 다시 묻는다
+        if verdict == UNCLEAR:
+            lines = '\n'.join(describe(request) for request in requests)
+            question = (
+                f'{lines}\n진행할까요? 진행하려면 "승인", 그만두려면 "취소"라고 답해주세요.'
+                ' 고칠 내용은 "아니, ..."로 알려주세요.'
+            )
+            await message.channel.send(question[:2000])
+            return
+
+        if verdict == APPROVE:
             decision = {'type': 'approve'}
+            # 실행 전에 어떤 작업을 하는지 보여준다
+            for request in requests:
+                await message.channel.send('승인 확인, 실행합니다 - ' + describe(request))
         else:
             decision = {'type': 'reject', 'message': text}
 
         # 승인을 기다리는 도구 호출 개수만큼 답을 보내야 한다
         decisions = []
-        for request in state['interrupts'][0]['value']['action_requests']:
+        for request in requests:
             decisions.append(decision)
 
         if is_voice:
