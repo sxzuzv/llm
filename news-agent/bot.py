@@ -32,6 +32,13 @@ async def on_message(message):
     if message.author.bot:
         return
 
+    # 답변을 보낼 때까지 '입력 중...'을 표시한다
+    # discord.py가 주기적으로 다시 보내고, 블록을 벗어나면(오류 포함) 멈춘다
+    async with message.channel.typing():
+        await reply(message)
+
+
+async def reply(message):
     print('디스코드에서: ', message.author, message.author.id, message.channel.id, message.content)
 
     user_id = str(message.author.id)
